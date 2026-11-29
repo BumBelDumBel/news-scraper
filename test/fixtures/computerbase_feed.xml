@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?xml-stylesheet href="/css/feed-atom.20230120.xsl" type="text/xsl"?>
+
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:webfeeds="http://webfeeds.org/rss/1.0" xml:lang="de">
+	<title>ComputerBase</title>
+	<subtitle>Unabhängiges Tech-Magazin</subtitle>
+	<link rel="self" type="application/atom+xml" href="https://www.computerbase.de/rss/news.xml"/>
+	<link rel="alternate" type="text/html" href="https://www.computerbase.de/"/>
+	<link rel="hub" href="https://www.computerbase.de/api/websub"/>
+	<icon>https://www.computerbase.de/img/icon-512.png</icon>
+	<logo>https://www.computerbase.de/img/logo-feed.png</logo>
+	<rights>ComputerBase GmbH</rights>
+	<id>https://www.computerbase.de/rss/news.xml</id>
+	<updated>2026-11-29T13:30:00+01:00</updated>
+	<author>
+		<name>ComputerBase Redaktion</name>
+	</author>
+	<webfeeds:icon>https://www.computerbase.de/img/icon-512.png</webfeeds:icon>
+	<webfeeds:logo>https://www.computerbase.de/img/logo-blue.svg</webfeeds:logo>
+	<webfeeds:wordmark>https://www.computerbase.de/img/logo-blue.svg</webfeeds:wordmark>
+	<webfeeds:accentColor>#e84d0e</webfeeds:accentColor>
+	<webfeeds:related layout="card" target="browser"/>
+	<entry>
+		<title>Intels Gamer-CPU für 2028: Razor Lake mit 12 P-Kernen hat „nur“ 120 MB L3-Cache</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/prozessoren/intels-gamer-cpu-fuer-2028-razor-lake-mit-12-p-kernen-hat-nur-120-mb-l3-cache.100582/" />
+		<id>tag:computerbase.de,2026:artikel-100582</id>
+		<published>2026-11-29T13:30:00+01:00</published>
+		<updated>2026-11-29T13:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/3/5-1b9a1978bb61f077/article-640x360.db32b457.jpg"><p>Dass Intel eine echte Gamer-CPU ohne E-Cores auflegt, ist nun bereits länger bekannt. Doch diese wird etwas vom großen L3-Cache einbüßen, sodass sie letztlich weniger bietet als ein regulärer Chip mit E-Cores. Das könnte dem geringeren Platzbedarf geschuldet sein.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Prozessoren" scheme="https://www.computerbase.de/news/prozessoren/" />
+	</entry>
+	<entry>
+		<title>Echo Studio mit Home-Kamera &amp; Echo Dot im Test: Amazon motzt den kleinen auf und Alexa+ sucht Spielanleitungen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/artikel/smart-home/echo-studio-home-kamera-echo-dot-test.100369/" />
+		<id>tag:computerbase.de,2026:artikel-100369</id>
+		<published>2026-11-29T13:00:00+01:00</published>
+		<updated>2026-11-29T13:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/0/1/1-8e141db28f970e91/article-640x360.ac888a3d.jpg"><p>Amazon bohrt die Funktionen des Echo Dot mit Smart-Home-Hub, Alexa+ und WLAN-Repeater auf und verpasst dem Echo Studio eine Kamera für Alexa+, Live-Videos und Videotelefonie. Im Test muss Alexa+ so auch beweisen, was sie mit der Kamera alles kann. Klanglich ändert sich mit den neuen Lautsprechern hingegen wenig.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Smart Home" scheme="https://www.computerbase.de/news/smart-home/" />
+	</entry>
+	<entry>
+		<title>Gaming-PCs im Eigenbau: Von welchen Herstellern stammt eure Wahl-Hardware?</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/pc-systeme/gaming-pcs-im-eigenbau-von-welchen-herstellern-stammt-eure-wahl-hardware.100571/" />
+		<id>tag:computerbase.de,2026:artikel-100571</id>
+		<published>2026-11-29T12:00:00+01:00</published>
+		<updated>2026-11-29T12:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/4-bdeead9fb7761845/article-640x360.144e03a5.jpg"><p>Von welchem Hersteller kommt eure CPU im Eigenbau-Gaming-PC, von welchem das Mainboard, was ist mit dem Gehäuse und wer zeichnet für die Grafikkarte verantwortlich? Diese Woche geht es in der Sonntagsfrage um die Hersteller eurer Wahl, wenn es um die Konfiguration eines Gaming-Rechners geht.</p>]]></summary>
+		
+		<author>
+			<name>Fabian Vecellio del Monego</name>
+		</author>
+		<category term="PC-Systeme" scheme="https://www.computerbase.de/news/pc-systeme/" />
+	</entry>
+	<entry>
+		<title>Linux-Kernel: Wo kein Treiber mehr ist, findet die KI auch keine Fehler</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/betriebssysteme/linux-kernel-ki-fehlerberichte-besiegeln-das-aus-eines-alten-treibers.100578/" />
+		<id>tag:computerbase.de,2026:artikel-100578</id>
+		<published>2026-11-29T09:30:00+01:00</published>
+		<updated>2026-11-29T09:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/3/1-4ee471fc2798823a/article-640x360.0edd5cd5.jpg"><p>Wenn niemand mehr einen Treiber nutzt, wohl aber KI-Sprachmodelle darin nach Sicherheitslücken suchen, wird er für die Linux-Entwickler zum Ballast. Mit Linux 7.4-rc5 verschwindet deshalb der letzte verbliebene VMEbus-Treiber aus dem Kernel.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Betriebssysteme" scheme="https://www.computerbase.de/news/betriebssysteme/" />
+	</entry>
+	<entry>
+		<title>RGB statt FPS: Gigabyte Control Center bringt GeForce-Grafikkarten ins Stocken</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/grafikkarten/rgb-statt-fps-gigabyte-control-center-bringt-geforce-grafikkarten-ins-stocken.100580/" />
+		<id>tag:computerbase.de,2026:artikel-100580</id>
+		<published>2026-11-29T08:44:00+01:00</published>
+		<updated>2026-11-29T08:44:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/3/3-a973e1afa26debdb/article-640x360.00878449.jpg"><p>Dass RGB-Beleuchtung keine zusätzlichen FPS bringt, dürfte sich mittlerweile herumgesprochen haben. Auf GeForce-Grafikkarten von Gigabyte kann sie einer Untersuchung zufolge sogar den Spielfluss stören: Die RGB-Steuerung soll im Zusammenspiel mit neueren Nvidia-Treibern Mikroruckler verursachen.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Grafikkarten" scheme="https://www.computerbase.de/news/grafikkarten/" />
+	</entry>
+	<entry>
+		<title>Wochenrück- und Ausblick: RX 9070 XT oder RTX 5070 Ti für GTA VI zum Fest?</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/grafikkarten/wochenrueckblick-und-ausblick-2026-w48.100565/" />
+		<id>tag:computerbase.de,2026:artikel-100565</id>
+		<published>2026-11-29T08:00:00+01:00</published>
+		<updated>2026-11-29T08:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/7-0f661d9a6152b18a/article-640x360.d32b2187.jpg"><p>Radeon RX 9070 XT und GeForce RTX 5070 Ti sind direkte Gegenspieler, die aktuell 400 Euro trennen. Zum Start lagen sie bei der Leistung dicht beieinander, aber wie sieht es mit aktuellen Treibern, Spielen und DLSS 4(.5) und FSR 4.1 aus? Welche lohnt sich eher „für GTA VI“ zum Weihnachtsfest? Wir haben es getestet.</p>]]></summary>
+		
+		<author>
+			<name>Jan-Frederik Timm</name>
+		</author>
+		<category term="Grafikkarten" scheme="https://www.computerbase.de/news/grafikkarten/" />
+	</entry>
+	<entry>
+		<title>OLED Engine 2.0: Windows-Tool dimmt Lebensbalken und Minimap</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/apps/oled-engine-2-0-kostenloses-windows-tool-soll-burn-in-vorbeugen.100579/" />
+		<id>tag:computerbase.de,2026:artikel-100579</id>
+		<published>2026-11-28T21:22:00+01:00</published>
+		<updated>2026-11-28T21:22:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/3/2-7507bb4df684cbbc/article-640x360.02446c21.jpg"><p>Lebensbalken, Minimap oder die Symbolleisten des täglich genutzten Browsers: Mit OLED Engine 2.0 lassen sich einzelne Bildbereiche gezielt abdunkeln. Das erst vor wenigen Tagen veröffentlichte kostenlose Windows-Tool soll damit dem Einbrennen statischer Bildinhalte vorbeugen.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Apps" scheme="https://www.computerbase.de/news/apps/" />
+	</entry>
+	<entry>
+		<title>Phantom Blade Zero: Patch senkt RAM- und VRAM-Verbrauch (Update)</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/phantom-blade-zero-patch-senkt-ram-und-vram-verbrauch.100546/" />
+		<id>tag:computerbase.de,2026:artikel-100546-1795884000</id>
+		<published>2026-11-26T18:15:00+01:00</published>
+		<updated>2026-11-28T17:40:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/9/5-c75ca68ccc73d4a8/article-640x360.226e541c.jpg"><p>S-Game will am 28. November ein Update für Phantom Blade Zero auf PC und PlayStation 5 veröffentlichen. Der Patch verspricht einen geringeren Speicherbedarf in Zwischensequenzen und verschneiten Gebieten. Außerdem soll er die Leistung verbessern und bestimmte Ruckler sowie Probleme bei Zielerfassung und Bewegung verringern.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Hardware-Bäckerei: Bei Thermal Grizzly kommen CPUs in den Ofen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/prozessoren/delid-heat-mate-thermal-grizzly-bringt-cpus-in-den-backofen.100577/" />
+		<id>tag:computerbase.de,2026:artikel-100577</id>
+		<published>2026-11-28T15:00:00+01:00</published>
+		<updated>2026-11-28T15:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/3/0-0b5bac0972397f33/article-640x360.e8e66f89.jpg"><p>Pünktlich zur Adventszeit liefert Thermal Grizzly ein etwas anderes Backrezept: Statt Plätzchen kommen Prozessoren in den Ofen. Mit dem Delid-Heat-Mate stellt der Hersteller für 19,90 Euro ein Werkzeug vor, das beim Köpfen verlöteter CPUs von AMD und Intel gewaltfrei helfen soll.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Prozessoren" scheme="https://www.computerbase.de/news/prozessoren/" />
+	</entry>
+	<entry>
+		<title>PS3-Bumerang: Bastler baut Sonys verworfenen Controller nach</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/ps3-bumerang-bastler-baut-sonys-verworfenen-controller-nach.100574/" />
+		<id>tag:computerbase.de,2026:artikel-100574</id>
+		<published>2026-11-28T14:00:00+01:00</published>
+		<updated>2026-11-28T14:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/7-f914a154a04338ac/article-640x360.db1ffe35.jpg"><p>Als Sony im Mai 2005 die PlayStation 3 vorstellte, sorgte auch der dazugehörige Controller mit seiner ungewöhnlichen Form für Aufsehen. In den Handel schaffte es der als Bumerang verspottete Entwurf nie. 21 Jahre später hat der Bastler Polymatt daraus ein funktionierendes Gamepad gemacht.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>DRAM-Markt 2028: Analysten warnen vor sinkenden Vertragspreisen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/dram-markt-2028-analysten-warnen-vor-sinkenden-vertragspreisen.100572/" />
+		<id>tag:computerbase.de,2026:artikel-100572</id>
+		<published>2026-11-28T13:00:00+01:00</published>
+		<updated>2026-11-28T13:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/5-b75ecc03657458c8/article-640x360.f4d31642.jpg"><p>Das Marktforschungsunternehmen TrendForce beschreibt verschiedene Szenarien für den erwarteten Beginn nach langer Zeit wieder sinkender Vertragspreise für DRAM-Chips. Im ersten Szenario geht es damit ab dem Jahr 2028 los, während das zweite Szenario bereits Ende 2027 einen Preisrückgang erwarten ließe.</p>]]></summary>
+		
+		<author>
+			<name>Michael Günsch</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>GTA 6 auf dem Mac: Inoffizieller Port läuft mit knapp 5 FPS auf Apple Silicon</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/gta-6-auf-dem-mac-inoffizieller-port-laeuft-mit-knapp-5-fps-auf-apple-silicon.100575/" />
+		<id>tag:computerbase.de,2026:artikel-100575</id>
+		<published>2026-11-28T12:00:00+01:00</published>
+		<updated>2026-11-28T12:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/8-f18558a5880e4a39/article-640x360.95b7b9ce.jpg"><p>Nachdem die Entwicklung eines inoffiziellen Ports von GTA 6 auf dem PC stark an Fahrt aufgenommen hat, gibt es erste Projekte bereits für den Mac. Mittlerweile funktioniert auch hier der Start des Spiels, die FPS fallen jedoch noch deutlich niedriger aus. Mehr sind jedoch geplant.</p>]]></summary>
+		
+		<author>
+			<name>Dennis Krause</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Android-Integration für ChatGPT: Steuerung von Anrufen, SMS und Medien</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/smartphones/android-integration-fuer-chatgpt-steuerung-von-anrufen-sms-und-medien.100573/" />
+		<id>tag:computerbase.de,2026:artikel-100573</id>
+		<published>2026-11-28T11:00:00+01:00</published>
+		<updated>2026-11-28T11:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/6-48b4b96b55e6e786/article-640x360.1d606398.jpg"><p>OpenAI arbeitet offenbar an einer tieferen Android-Integration für ChatGPT. Hinweise im Code der App-Version 1.2026.328 deuten darauf hin, dass der Assistent Anrufe tätigen, SMS lesen und versenden sowie die Medienwiedergabe steuern könnte. Auch Inhalte auf dem Bildschirm sollen als Kontext für Antworten dienen.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Smartphones" scheme="https://www.computerbase.de/news/smartphones/" />
+	</entry>
+	<entry>
+		<title>Witcher 3 Remastered: Update optimiert Grafik und schwächt Zeichen spürbar ab</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/witcher-3-remastered-patch-5-02-bringt-unterstuetzung-fuer-32-9-monitore.100576/" />
+		<id>tag:computerbase.de,2026:artikel-100576</id>
+		<published>2026-11-28T10:00:00+01:00</published>
+		<updated>2026-11-28T10:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/9-f55aa18b4e6e2a63/article-640x360.b7d385b2.jpg"><p>Das Ende September erschienene Remaster von The Witcher 3 (Test) erhält sein zweites größeres Balancing- und Optimierungs-Update. Patch 5.02 schwächt mehrere Zeichen und Mutationen ab und verbessert Path Tracing am PC. Neu ist die Unterstützung für 32:9-Monitore.</p>]]></summary>
+		
+		<author>
+			<name>Dennis Krause</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Forschung: Neuer Elektrolyt soll Li-Ionen-Akkus bis −50 °C ermöglichen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/forschung-neuer-elektrolyt-soll-li-ionen-akkus-bis-50-c-ermoeglichen.100568/" />
+		<id>tag:computerbase.de,2026:artikel-100568</id>
+		<published>2026-11-28T09:00:00+01:00</published>
+		<updated>2026-11-28T09:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/1-7e8a35a43517fc8f/article-640x360.8e12271b.jpg"><p>Ein speziell abgestimmter Elektrolyt könnte Lithium-Ionen-Akkus auch bei sehr niedrigen Temperaturen stabil betreibbar machen. Laut einer Studie soll ein elektrochemisch stabiler Betrieb bis −50 °C möglich sein. Getestet wurde das in verschiedenen Zellkonfigurationen sowie in einem Lithium-Ionen-Akkumodul mit 48 Volt und 30 Ah.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Im Test vor 15 Jahren: Das iPhone 4S enttäuschte viele und brach doch Rekorde</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/smartphones/im-test-vor-15-jahren-das-iphone-4s-enttaeuschte-viele-und-brach-doch-rekorde.100519/" />
+		<id>tag:computerbase.de,2026:artikel-100519</id>
+		<published>2026-11-28T08:00:00+01:00</published>
+		<updated>2026-11-28T08:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/6/7-e323da708944fdab/article-640x360.df5c1cef.jpg"><p>Viele Interessenten erwarteten ein größeres Display, LTE und ein neues Design. Statt eines iPhone 5 präsentierte Apple im Herbst 2011 jedoch das äußerlich kaum veränderte iPhone 4S. Die Enttäuschung hielt die Kunden offenbar nicht vom Kauf ab: Mehr als vier Millionen Exemplare wurden allein am ersten Wochenende verkauft.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Smartphones" scheme="https://www.computerbase.de/news/smartphones/" />
+	</entry>
+	<entry>
+		<title>Balkonkraftwerke: „Das sieht nicht schön aus“ reicht dem BGH nicht</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/smart-home/balkonkraftwerke-bgh-setzt-vermietern-bei-verboten-enge-grenzen.100570/" />
+		<id>tag:computerbase.de,2026:artikel-100570</id>
+		<published>2026-11-27T20:30:00+01:00</published>
+		<updated>2026-11-27T20:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/3-748acfb5fb16014c/article-640x360.ab5a5281.jpg"><p>Vermieter können Balkonkraftwerke nicht allein mit dem Verweis auf eine Veränderung des Fassadenbildes untersagen. Das hat der Bundesgerichtshof (BGH) am Mittwoch entschieden. Auch die Befürchtung, dass mit zunehmender Verbreitung der Solarmodule ein optischer Flickenteppich entsteht, ließen die Richter nicht gelten.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Smart Home" scheme="https://www.computerbase.de/news/smart-home/" />
+	</entry>
+	<entry>
+		<title>Ab 2027: Gmail beendet POP-Abruf und Versand über fremde Adressen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/apps/ab-2027-gmail-beendet-pop-abruf-und-versand-ueber-fremde-adressen.100569/" />
+		<id>tag:computerbase.de,2026:artikel-100569</id>
+		<published>2026-11-27T18:15:00+01:00</published>
+		<updated>2026-11-27T18:15:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/2/2-844c2e1fab87cce6/article-640x360.fea3a1c6.jpg"><p>Ab Januar 2027 kann Gmail im Web keine E-Mails mehr per POP von anderen Anbietern abrufen. Auch der Versand über Adressen von Drittanbietern wird über Gmail eingestellt. Wer künftig mehrere Postfächer in einer Anwendung bündeln möchte, kann dafür etwa Thunderbird oder Outlook für Android verwenden.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Apps" scheme="https://www.computerbase.de/news/apps/" />
+	</entry>
+	<entry>
+		<title>Steam Sale: Zum Black Friday startet Valve eine neue Übersicht für Rabatte</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/black-friday-steam-rahmt-sonderangebote-in-einer-neuen-uebersichtsseite.100564/" />
+		<id>tag:computerbase.de,2026:artikel-100564</id>
+		<published>2026-11-27T17:45:00+01:00</published>
+		<updated>2026-11-27T17:45:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/6-c8d5c6933df8d69b/article-640x360.5d71e1b1.jpg"><p>Immer wieder hält Valve auf Steam abseits der vier großen jährlichen Steam Sales auch kleinere Rabattaktionen mit klarem Genre- oder Themenbezug ab. „Immer wieder“ heißt hier fast immer. Jetzt sind die Angebote zum Black Friday angelaufen. Damit einher geht eine neue Übersichts­seite für rabattierte Spiele.</p>]]></summary>
+		
+		<author>
+			<name>Fabian Vecellio del Monego</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Taichi Aqua 360 LCD: ASRock öffnet den Wasserkreislauf beim AiO-Kühler</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/kuehlung/taichi-aqua-360-lcd-asrock-oeffnet-den-wasserkreislauf-beim-aio-kuehler.100567/" />
+		<id>tag:computerbase.de,2026:artikel-100567</id>
+		<published>2026-11-27T17:20:00+01:00</published>
+		<updated>2026-11-27T17:20:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/9-2892116c5ffd20c1/article-640x360.578135af.jpg"><p>Ein wesentliches Merkmal der sogenannten All-in-One-Wasserkühler für CPUs ist ein in sich geschlossenes System. ASRock präsentiert jetzt aber ein Modell, bei dem der Wasserkreislauf optional geöffnet werden kann. Bei der Taichi Aqua 360 LCD mit Doppelpumpe sind entsprechende Standard­anschlüsse zur Erweiterung vorhanden.</p>]]></summary>
+		
+		<author>
+			<name>Michael Günsch</name>
+		</author>
+		<category term="Kühlung" scheme="https://www.computerbase.de/news/kuehlung/" />
+	</entry>
+	<entry>
+		<title>Echo Time im Test: Smarter Ultraschall-Wecker aktuell zum halben Preis (Update)</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/artikel/smart-home/amazon-echo-time-test-smarter-wecker-schlaferfassung.100368/" />
+		<id>tag:computerbase.de,2026:artikel-100368-1795795200</id>
+		<published>2026-11-26T12:00:00+01:00</published>
+		<updated>2026-11-27T17:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/0/1/0-34154ce78c4c9584/article-640x360.524749a5.jpg"><p>Der Amazon Echo Time ist ein smarter Wecker mit Ultraschall zur Schlaferfassung, die zusammen mit einem Wecklicht ein sanftes Aufwecken gewährleisten soll. Das Display und der Funktionsumfang überzeugen uns im Test – Schlaferfassung und Klang aber nicht. Im Angebot ist der Echo Time trotzdem eine Überlegung wert.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Smart Home" scheme="https://www.computerbase.de/news/smart-home/" />
+	</entry>
+	<entry>
+		<title>Vodafone verliert vor OLG: Einseitige AGB-Änderungen für unwirksam erklärt</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/vodafone-verliert-vor-olg-einseitige-agb-aenderungen-fuer-unwirksam-erklaert.100566/" />
+		<id>tag:computerbase.de,2026:artikel-100566</id>
+		<published>2026-11-27T15:45:00+01:00</published>
+		<updated>2026-11-27T15:45:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/8-c8d4ba4aca7ff034/article-640x360.6ae59982.jpg"><p>Das OLG Düsseldorf hat eine Klausel in Vodafones AGB für unwirksam erklärt, die einseitige Änderungen von Vertragsbedingungen erlaubte. Die Verbraucherzentrale sieht darin Rückenwind für seine Sammelklage. Das Urteil verpflichtet Vodafone zur Unterlassung, führt bei betroffenen Kunden aber nicht automatisch zu Rückzahlungen.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Lieferzeiten für Ausrüstung: In China geht es doch nicht schneller</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/lieferzeiten-fuer-ausruestung-in-china-geht-es-doch-nicht-schneller.100561/" />
+		<id>tag:computerbase.de,2026:artikel-100561</id>
+		<published>2026-11-27T14:45:00+01:00</published>
+		<updated>2026-11-27T14:45:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/3-4e4cad6373b15f0c/article-640x360.963b0295.jpg"><p>Noch im Sommer hatten chinesische Chiphersteller gehofft, Lücken durch Mangel an Ausrüstung bei westlichen Firmen füllen zu können. Doch schneller an Ausrüstung gelangen nun auch sie nicht mehr, die Wartezeiten für bestimmte Dinge liegen auch bei Chinas bester Foundry SMIC bei 24+ Monaten.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>185 Netz-Upgrades im Oktober: Vodafone baut Kabel­netz und Glas­faser-Reich­weite aus</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/internet/185-netz-upgrades-im-oktober-vodafone-baut-kabelnetz-und-glasfaser-reichweite-aus.100559/" />
+		<id>tag:computerbase.de,2026:artikel-100559</id>
+		<published>2026-11-27T12:36:00+01:00</published>
+		<updated>2026-11-27T12:36:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/1-8a6c762f4cfc5dc3/article-640x360.e64e3767.jpg"><p>Vodafone hat im Oktober nach eigenen Angaben 185 Maßnahmen zur Modernisierung des Kabelnetzes umgesetzt. Rund 40.000 Haushalte sollen von mehr Kapazität und stabileren Anschlüssen profitieren. Zugleich nahm die Glasfaser-Reichweite um 78.000 Anschlüsse auf 15,8 Millionen zu. Auch neue Ausbauprojekte sind gestartet oder geplant.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Internet" scheme="https://www.computerbase.de/news/internet/" />
+	</entry>
+	<entry>
+		<title>Intel Razor Lake-AX: Riesiger Chip trägt auch 4 × LPDDR auf dem Package (Update)</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/prozessoren/intel-razor-lake-ax-riesiger-chip-traegt-auch-4x-lpddr-auf-dem-package.100532/" />
+		<id>tag:computerbase.de,2026:artikel-100532-1795777080</id>
+		<published>2026-11-26T09:50:00+01:00</published>
+		<updated>2026-11-27T11:58:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/0-b09bb2241cda16dd/article-640x360.5275f6c4.jpg"><p>Ein Testchip von Intel Razor Lake-AX zeigt die großen Ausmaße der kommenden CPU mit großer iGPU, deren Package auch vier LPDDR5X-Chips an einer Längsseite trägt. Wenngleich der fotografierte Chip wohl nur ein Dummy ohne echtes Silizium für erste Tests ist, dürften die finalen Abmessungen damit jedoch weitestgehend bestimmt sein.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Prozessoren" scheme="https://www.computerbase.de/news/prozessoren/" />
+	</entry>
+	<entry>
+		<title>Level-up fürs Portemonnaie: Infineon integriert LED-Be­leuch­tung in Zah­lungs­kar­ten</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/gg-bezahlt-led-karten-von-infineon-bringen-rgb-effekt-an-die-kasse.100558/" />
+		<id>tag:computerbase.de,2026:artikel-100558</id>
+		<published>2026-11-27T11:15:00+01:00</published>
+		<updated>2026-11-27T11:15:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/1/0-b6a4bae401bdde31/article-640x360.25e1fae3.jpg"><p>Infineon und Austriacard bringen Zahlungskarten mit integrierten LEDs für Banken und Karten­hersteller auf den Markt. Die Lichter werden durch das NFC-Feld des Bezahl­terminals versorgt und leuchten beim kontaktlosen Bezahlen auf. Das Inlay lasse sich den Anbietern zufolge mit wenigen Änderungen in bestehende Karten integrieren.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Wafer-Knappheit: Nachfrage übersteigt das Angebot noch deutlicher</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/waferhersteller-sumco-angebots-nachfrage-differenz-wohl-noch-groesser-als-gedacht.100556/" />
+		<id>tag:computerbase.de,2026:artikel-100556</id>
+		<published>2026-11-27T10:40:00+01:00</published>
+		<updated>2026-11-27T10:40:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/8-a149abb15261f34f/article-640x360.602e7902.jpg"><p>Fallende Preise in naher Zukunft? Quasi ausgeschlossen. Neue Daten vom Wafer-Zulieferer Sumco zeigen, dass bis 2028 die Nachfrage nicht bedienbar ist und die Lücke zum Angebot sogar noch größer sein könnte als gedacht. Denn wie üblich muss in einer Produktionskette jeder Bereich mitgehen – aber dort könnten sich Lücken bilden.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>ASML: China sollte kontrolliert ältere Lithografie-Systeme erhalten (Update)</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/asml-zu-china-exporten-verbote-koennten-chinas-eigenentwicklung-befluegeln.100537/" />
+		<id>tag:computerbase.de,2026:artikel-100537-1795770240</id>
+		<published>2026-11-26T15:07:00+01:00</published>
+		<updated>2026-11-27T10:04:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/5-f8db0a2ec0dda1b9/article-640x360.8bb69d90.jpg"><p>ASMLs CEO hat sich zum Thema Exporte nach China geäußert. Man soll lieber gewisse Systeme an das Land kontrolliert liefern, statt es mit dem Rücken zur Wand zu eigenen Entwicklungen zu drängen. Denn dann werde China nicht „double down“, sondern „triple down“, also mit vollem Risiko „All-in“ gehen.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>KI-Hackerangriffe: Jetzt soll es auch SAP erwischt haben</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/apps/ki-hackerangriffe-jetzt-soll-es-auch-sap-erwischt-haben.100555/" />
+		<id>tag:computerbase.de,2026:artikel-100555</id>
+		<published>2026-11-27T09:17:00+01:00</published>
+		<updated>2026-11-27T09:17:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/7-6ca39a6d15aacedf/article-640x360.8c7f8f5b.jpg"><p>SAP ist derzeit von einem Hacker-Angriff betroffen, berichtet der Spiegel. Demnach handelt es sich um einen aktiven Sicherheitsvorfall, bei dem Angreifer die GitHub-Konten des Software-Konzerns ins Visier nehmen.</p>]]></summary>
+		
+		<author>
+			<name>Andreas Frischholz</name>
+		</author>
+		<category term="Apps" scheme="https://www.computerbase.de/news/apps/" />
+	</entry>
+	<entry>
+		<title>Aktuelle Benchmarks: RX 9070 XT vs. RTX 5070 Ti mit neuen Treibern und Spielen</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/artikel/grafikkarten/radeon-rx-9070-xt-geforce-rtx-5070-ti-benchmark-2026.100412/" />
+		<id>tag:computerbase.de,2026:artikel-100412</id>
+		<published>2026-11-27T08:00:00+01:00</published>
+		<updated>2026-11-27T08:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/0/5/5-f11af38121eaf2bf/article-640x360.fb130e79.jpg"><p>Die Radeon RX 9070 XT ist die beliebteste Grafikkarte auf ComputerBase. Die GeForce RTX 5070 Ti ist Nvidias Konkurrenzmodell. Wir haben uns beide Grafikkarten in neuen Spielen mit aktuellen Treibern noch einmal angesehen und klären im Benchmark, welche die bessere Performance liefert – auch im Vergleich zum Launch.</p>]]></summary>
+		
+		<author>
+			<name>Wolfgang Andermahr</name>
+		</author>
+		<category term="Grafikkarten" scheme="https://www.computerbase.de/news/grafikkarten/" />
+	</entry>
+	<entry>
+		<title>Tau-Scaling-CPUs: Huawei entwickelt eigene EDA-Werkzeuge</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/prozessoren/tau-scaling-cpus-huawei-entwickelt-eigene-eda-werkzeuge.100550/" />
+		<id>tag:computerbase.de,2026:artikel-100550</id>
+		<published>2026-11-27T07:00:00+01:00</published>
+		<updated>2026-11-27T07:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/2-79ff1ee3a012c269/article-640x360.2a168022.jpg"><p>Während ASML sich dafür ausspricht, ältere Lithografie-Systeme nach China zu liefern, setzt Huawei mit eigenen EDA-Werkzeugen auf immer mehr Unabhängigkeit. Für die Entwicklung arbeitet Huawei mit dem Softwareunternehmen Phlexing Technology zusammen, um mit passender EDA-Software wichtige Schritte des Chipdesigns abzudecken.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Prozessoren" scheme="https://www.computerbase.de/news/prozessoren/" />
+	</entry>
+	<entry>
+		<title>GPU Demo Gallery: Was einst High-End-GPUs brauchte, läuft heute im Browser</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/grafikkarten/gpu-demo-gallery-36-klassische-grafikkarten-demos-laufen-jetzt-im-browser.100554/" />
+		<id>tag:computerbase.de,2026:artikel-100554</id>
+		<published>2026-11-27T06:00:00+01:00</published>
+		<updated>2026-11-27T06:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/6-a2f11a5ec86ce0fd/article-640x360.0cc10a9a.jpg"><p>Mit dem Werwolf Wolfman und der Elfe Dawn demonstrierte Nvidia einst die Fähigkeiten seiner neuesten Grafikkarten. Mehr als zwei Jahrzehnte später hat der Entwickler Archit Khode diese und zahlreiche weitere Tech-Demos für den Einsatz im Browser aufbereitet. Seine Sammlung reicht bis ins Jahr 1997 zurück.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Grafikkarten" scheme="https://www.computerbase.de/news/grafikkarten/" />
+	</entry>
+	<entry>
+		<title>Google Play: Weltweite Offenlegung von Entwicklerdaten sorgt für Kritik</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/apps/google-play-weltweite-offenlegung-von-entwicklerdaten-sorgt-fuer-kritik.100553/" />
+		<id>tag:computerbase.de,2026:artikel-100553</id>
+		<published>2026-11-26T21:15:00+01:00</published>
+		<updated>2026-11-26T21:15:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/5-f2f69064d876a75a/article-640x360.74af6e92.jpg"><p>Anders als Apple will Google die Adressen und Telefonnummern von App-Entwicklern nicht nur in Europa, sondern weltweit öffentlich machen und erntet dafür massive Kritik. Erste unabhängige Entwickler mieten bereits Büroräume an, um ihre Privatadresse zu schützen. Aber auch aus datenschutzrechtlicher Sicht werden Bedenken laut.</p>]]></summary>
+		
+		<author>
+			<name>Michael Schäfer</name>
+		</author>
+		<category term="Apps" scheme="https://www.computerbase.de/news/apps/" />
+	</entry>
+	<entry>
+		<title>RansomwareHelp: Datenretter sollen heimlich Lösegeld an Hacker ge­zahlt haben</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/ransomwarehelp-datenretter-sollen-heimlich-loesegeld-an-hacker-gezahlt-haben.100538/" />
+		<id>tag:computerbase.de,2026:artikel-100538</id>
+		<published>2026-11-26T20:30:00+01:00</published>
+		<updated>2026-11-26T20:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/7-86f9d4a26e9a925b/article-640x360.958370e2.jpg"><p>RansomwareHelp versprach seinen Kunden, verschlüsselte Daten ohne Lösegeldzahlung wiederherzustellen. Doch der Datenretter soll jahrelang heimlich mit den Erpressern verhandelt und daran verdient haben. Bei seinen Ermittlungen schlüpfte das FBI gleich in zwei Rollen. Nun ist ein Mitgründer angeklagt.</p>]]></summary>
+		
+		<author>
+			<name>Philipp Ernicke</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Fritz!OS 8.26: Fritz!Box 7530 erhält neue Stammzertifikate für mehr Sicherheit</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/internet/fritz-os-8-26-verbessertes-mesh-und-besserer-datendurchsatz-fuer-fritz-box-7530.100551/" />
+		<id>tag:computerbase.de,2026:artikel-100551</id>
+		<published>2026-11-26T20:05:00+01:00</published>
+		<updated>2026-11-26T20:05:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/3-b4e8f7ebb124c297/article-640x360.42d584ad.jpg"><p>Während andere Fritz!-Router bereits bei Fritz!OS 8.51 angekommen sind, erhält die Fritz!Box 7530 nun Version 8.26. Neue Funktionen bringt das Update nicht mit sich, stattdessen soll es mit zusätzlichen Zertifikaten und der Behebung von Schwachstellen die Sicherheit erhöhen.</p>]]></summary>
+		
+		<author>
+			<name>Michael Schäfer</name>
+		</author>
+		<category term="Internet" scheme="https://www.computerbase.de/news/internet/" />
+	</entry>
+	<entry>
+		<title>GTA 6: Inoffizielle PC-Por­tier­ung knackt erstmals rund 20 FPS</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/gta-6-inoffizielle-pc-portierung-knackt-erstmals-rund-20-fps.100549/" />
+		<id>tag:computerbase.de,2026:artikel-100549</id>
+		<published>2026-11-26T19:40:00+01:00</published>
+		<updated>2026-11-26T19:40:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/1-344bc4301a9fc5ba/article-640x360.2aab6dfc.jpg"><p>Die Entwicklung inoffizieller PC-Portierungen von GTA 6 ist binnen weniger Tage deutlich vorangeschritten. Dank der Kompatibilitätsschicht VIctory werden in der offenen Spielwelt inzwischen rund 20 FPS erreicht. Probleme bereiten jedoch weiterhin Grafikfehler und Leistungseinbrüche trotz niedriger Renderauflösung.</p>]]></summary>
+		
+		<author>
+			<name>Michael Schäfer</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Kioxia GP2: Neue High-End-SSD erreicht 18 Mio. IOPS mit XL Flash Gen 3</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/storage/kioxia-gp2-neue-high-end-ssd-erreicht-18-mio-iops-mit-xl-flash-gen-3.100552/" />
+		<id>tag:computerbase.de,2026:artikel-100552</id>
+		<published>2026-11-26T19:09:00+01:00</published>
+		<updated>2026-11-26T19:09:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/4-a9f479a6f5945150/article-640x360.8821fddb.jpg"><p>Für die anvisierten 20 Millionen IOPS hat es nicht ganz gereicht, doch auch die 18 Millionen IOPS der neuen „Super High IOPS SSD“ GP2 von Kioxia sind rekordverdächtig. Ermöglicht wird diese Leistung vom neuen XL-Flash der Generation 3. Allerdings dauert es noch lange bis zum Marktstart.</p>]]></summary>
+		
+		<author>
+			<name>Michael Günsch</name>
+		</author>
+		<category term="Storage" scheme="https://www.computerbase.de/news/storage/" />
+	</entry>
+	<entry>
+		<title>Solidigm zur ISSCC: PLC-NAND mit 2,5 Tbit und höchster Bitdichte pro Layer</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/storage/solidigm-zur-isscc-plc-nand-mit-2-5-tbit-und-hoechster-bitdichte-pro-layer.100547/" />
+		<id>tag:computerbase.de,2026:artikel-100547</id>
+		<published>2026-11-26T18:44:00+01:00</published>
+		<updated>2026-11-26T18:44:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/9/9-1cbb05b1dff02fb9/article-640x360.e409fa9d.jpg"><p>Um PLC-NAND, also NAND-Flash mit 5 Bit pro Speicherzelle, ist es in letzter Zeit sehr ruhig geworden. Dennoch zeigt Solidigm, dass die Entwicklung weitergeht. Zur ISSCC 2027 soll eine neue Generation vorgestellt werden. Diese speichert 2,5 Tbit, was die bisher höchste Speicherkapazität für einen NAND-Chip bedeutet.</p>]]></summary>
+		
+		<author>
+			<name>Michael Günsch</name>
+		</author>
+		<category term="Storage" scheme="https://www.computerbase.de/news/storage/" />
+	</entry>
+	<entry>
+		<title>Berlin als Warnsignal: Bundesnetzagentur legt neue Resilienzstrategie vor</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/internet/rumpfnetz-notstrom-satelliten-wie-die-bundesnetzagentur-mobilfunk-krisenfest-machen-will.100548/" />
+		<id>tag:computerbase.de,2026:artikel-100548</id>
+		<published>2026-11-26T17:59:00+01:00</published>
+		<updated>2026-11-26T17:59:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/2/0/0-f4f457b8d823dd9a/article-640x360.09f38f78.jpg"><p>Nach den Berliner Infrastruktur­angriffen von 2025 und 2026 richtet die Bundes­netz­agentur ihre Resilienz­strategie neu aus. Sie setzt auf ein krisenfestes Mobilfunk-Rumpfnetz, längere Notstrom­puffer und Satelliten­kommunikation. Viele Vorschläge sind zunächst Prüfaufträge; verbindliche Pflichten schafft das neue Papier nicht.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Internet" scheme="https://www.computerbase.de/news/internet/" />
+	</entry>
+	<entry>
+		<title>Ubisoft: Projekt­freigabe verlangt Be­grün­dung für oder gegen KI</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/ubisoft-projektfreigabe-verlangt-begruendung-fuer-oder-gegen-ki.100544/" />
+		<id>tag:computerbase.de,2026:artikel-100544</id>
+		<published>2026-11-26T17:37:00+01:00</published>
+		<updated>2026-11-26T17:37:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/9/3-487580918816f1eb/article-640x360.c2a41643.jpg"><p>Ubisoft will generativer KI in der Spieleentwicklung offenbar mehr Gewicht verleihen. Bei der Vorstellung neuer Projekte sollen Mitarbeiter künftig erläutern, wie sie die Technologie nutzen wollen oder weshalb sie darauf verzichten. Andernfalls soll es keine Freigabe geben. Ubisoft spricht hingegen von Ermutigung zur KI-Nutzung.</p>]]></summary>
+		
+		<author>
+			<name>Michael Schäfer</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Neuer TLC-Speicher: Samsung plant Riesensprung mit 1,5 Tbit auf 5xx Layern</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/storage/samsung-v11-tlc-nand-mit-1-5-tbit-und-6-8-gbit-s-auf-5xx-layern.100540/" />
+		<id>tag:computerbase.de,2026:artikel-100540</id>
+		<published>2026-11-26T17:15:00+01:00</published>
+		<updated>2026-11-26T17:15:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/9-849729a672931006/article-640x360.80adf179.jpg"><p>Der technisch ins Hintertreffen geratene 3D-NAND-Pionier Samsung arbeitet an neuem TLC-Speicher, der sich auf dem Papier wie ein Riesensprung ankündigt. Erstmals sollen 1,5 Tbit Speicherkapazität und mehr als 500 Layer geboten werden. Hinzu kommen eine hohe Speicherdichte und ein immenser Durchsatz.</p>]]></summary>
+		
+		<author>
+			<name>Michael Günsch</name>
+		</author>
+		<category term="Storage" scheme="https://www.computerbase.de/news/storage/" />
+	</entry>
+	<entry>
+		<title>GeForce-Treiber 621.40: Nach dem Hotfix macht auch der neue Treiber Probleme</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/grafikkarten/geforce-treiber-621-40-nach-dem-hotfix-macht-auch-der-neue-treiber-probleme.100541/" />
+		<id>tag:computerbase.de,2026:artikel-100541</id>
+		<published>2026-11-26T16:40:00+01:00</published>
+		<updated>2026-11-26T16:40:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/9/0-b2919bf28a16d52d/article-640x360.9ae2f257.jpg"><p>Am Dienstag hat Nvidia nach dem Hotfix-Treiber 621.35, der den Fehler mit den SSD-Schreibzugriffen beheben sollte, es aber gar nicht immer tat, einen neuen GeForce Game Ready Treiber 621.40 veröffentlicht. Doch auch dieser macht nun bei einigen Nutzern Probleme in Form von Signalverlusten und schwarzen Bildschirmen.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Grafikkarten" scheme="https://www.computerbase.de/news/grafikkarten/" />
+	</entry>
+	<entry>
+		<title>Anbernic RG 47G1: 4:3-Retro-Handheld mit 120 Hz und Snapdra­gon G1 Gen 2</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/gaming/anbernic-rg-47g1-4-3-retro-handheld-mit-120-hz-und-snapdragon-g1-gen-2.100543/" />
+		<id>tag:computerbase.de,2026:artikel-100543</id>
+		<published>2026-11-26T16:17:00+01:00</published>
+		<updated>2026-11-26T16:17:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/9/2-1d25ed1420c4e1ce/article-640x360.68579683.jpg"><p>Mit dem RG 47G1 kündigt Anbernic ein neues Android-Handheld im Hochformat an, zu dessen Ausstattung ein 4,7 Zoll großes 4:3-Display mit 120 Hz, ein Qualcomm Snapdragon G1 samt aktiver Kühlung und zwei Analogsticks gehören. Bei der Farbwahl nimmt der Hersteller Anleihen bei klassischen Nintendo-Konsolen.</p>]]></summary>
+		
+		<author>
+			<name>Michael Schäfer</name>
+		</author>
+		<category term="Gaming" scheme="https://www.computerbase.de/news/gaming/" />
+	</entry>
+	<entry>
+		<title>Ein Token ist kein Wort: So zählt Apple die Nutzung von Siri AI und Co.</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/betriebssysteme/ki-kontingente-im-detail-apple-arbeitet-mit-speziellen-tokens-fuer-siri-ai-und-co.100539/" />
+		<id>tag:computerbase.de,2026:artikel-100539</id>
+		<published>2026-11-26T15:38:00+01:00</published>
+		<updated>2026-11-26T15:38:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/8-3457944da9739f8c/article-640x360.cf839a05.jpg"><p>Wie viel Apple Intelligence und Siri AI Anwender täglich nutzen können, hängt von Funktion, Gerät und iCloud+-Tarif ab. Ein X-Beitrag beziffert nun die Kontingente der OS-Version 27.3. Dabei sind Tokens keine Textbausteine wie bei anderen KI-Diensten: Sie berechtigen jeweils zu einer Verbindung mit Apples Private Cloud Compute.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Betriebssysteme" scheme="https://www.computerbase.de/news/betriebssysteme/" />
+	</entry>
+	<entry>
+		<title>KI-Server: Nvidia stoppt Lieferungen in vier Länder Südostasiens</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/vier-laender-betroffen-nvidia-stoppt-ki-server-lieferungen-nach-suedostasien.100536/" />
+		<id>tag:computerbase.de,2026:artikel-100536</id>
+		<published>2026-11-26T13:00:00+01:00</published>
+		<updated>2026-11-26T13:00:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/4-5e01cbe37cf5eab2/article-640x360.2d6cb54e.jpg"><p>Nvidia hat Partnern untersagt, Server mit KI-Chips nach Malaysia, Singapur, Thailand und Indonesien zu liefern. Hintergrund sind neue US-Auflagen, die Umleitungen der Ware nach China verhindern sollen. Ob der Stopp dauerhaft gilt, ist offen: Hersteller und Chipkonzern klären noch mit den Behörden, wie sie die Regeln einhalten.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Kryptomining: Nvidia stimmt Vergleich über 290 Millionen US-Dollar zu</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/kryptomining-nvidia-stimmt-vergleich-ueber-290-millionen-us-dollar-zu.100535/" />
+		<id>tag:computerbase.de,2026:artikel-100535</id>
+		<published>2026-11-26T12:30:00+01:00</published>
+		<updated>2026-11-26T12:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/3-4694c53edefd76ec/article-640x360.6f421ba1.jpg"><p>Nvidia hat einem Vergleich über 290 Millionen US-Dollar in einer 2018 eingereichten Sammel­klage zugestimmt. Anleger warfen dem Unternehmen vor, den Einfluss des Krypto­mining-Booms auf den Absatz seiner Gaming-Grafik­karten nicht ausreichend offen­gelegt zu haben. Der Vergleich muss noch von einem US-Gericht genehmigt werden.</p>]]></summary>
+		
+		<author>
+			<name>Nicolas La Rocco</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>RingConn: Smart Ring wird zum „Herr der Ringe“-Sammlerstück</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wearables/ringconn-smart-ring-wird-zum-herr-der-ringe-sammlerstueck.100534/" />
+		<id>tag:computerbase.de,2026:artikel-100534</id>
+		<published>2026-11-26T11:40:00+01:00</published>
+		<updated>2026-11-26T11:40:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/2-392f03d9904862c8/article-640x360.3b2e7949.jpg"><p>RingConn und Warner Bros. bringen mit „The One Ring“ eine limitierte Sonderedition des Gen 3 Smart Rings von RingConn im Design der Filmtrilogie „Der Herr der Ringe“. Passend dazu hat RingConn auch ein exklusives App-Design, eine Geschenkverpackung und fünf Sammelkarten entworfen.</p>]]></summary>
+		
+		<author>
+			<name>Frank Hüber</name>
+		</author>
+		<category term="Wearables" scheme="https://www.computerbase.de/news/wearables/" />
+	</entry>
+	<entry>
+		<title>Windows 11 in der Speicherkrise: Microsoft spart 860 MB RAM bei den eigenen Diensten</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/betriebssysteme/windows-11-in-der-speicherkrise-microsoft-spart-860-mb-ram-bei-den-eigenen-diensten.100531/" />
+		<id>tag:computerbase.de,2026:artikel-100531</id>
+		<published>2026-11-26T11:15:00+01:00</published>
+		<updated>2026-11-26T11:15:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/7/9-d92bacae9635cb9e/article-640x360.552da2ec.jpg"><p>Es ist die Speicherkrise, die Microsoft dazu veranlasst, Windows 11 für Systeme mit 8 und 16 GB RAM zu optimieren. Das gilt auch für Microsoft-Apps wie den Defender, OneDrive und Microsoft 365, bei denen man zusammen mehr als 860 MB RAM einspart.</p>]]></summary>
+		
+		<author>
+			<name>Andreas Frischholz</name>
+		</author>
+		<category term="Betriebssysteme" scheme="https://www.computerbase.de/news/betriebssysteme/" />
+	</entry>
+	<entry>
+		<title>TSMC-Fabriken in den USA: Trump weiht Ausbau ein, TSMC will Staatshilfen für Texas</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/tsmc-fabriken-in-den-usa-trump-weiht-ausbau-ein-tsmc-will-staatshilfen-fuer-texas.100533/" />
+		<id>tag:computerbase.de,2026:artikel-100533</id>
+		<published>2026-11-26T09:30:00+01:00</published>
+		<updated>2026-11-26T09:30:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/8/1-3666a41f13938488/article-640x360.7b610ba6.jpg"><p>US-Präsident Trump wird an der Seite der TSMC-Führung die Fab-Erweiterung in Arizona einweihen. In Texas gibt es Pläne, die den Neubau einer weiteren TSMC-Fabrik untermauern, denn man hätte gern einige Subventionen für das Projekt mit einem Umfang von rund 22,6 Milliarden US-Dollar.</p>]]></summary>
+		
+		<author>
+			<name>Volker Rißka</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+	<entry>
+		<title>Verbraucherzentrale klagt: ChatGPT-Abo schnell abgeschlossen, aber schwer gekündigt</title>
+		<link rel="alternate" type="text/html" href="https://www.computerbase.de/news/wirtschaft/verbraucherzentrale-klagt-chatgpt-abo-schnell-abgeschlossen-aber-schwer-gekuendigt.100530/" />
+		<id>tag:computerbase.de,2026:artikel-100530</id>
+		<published>2026-11-26T08:22:00+01:00</published>
+		<updated>2026-11-26T08:22:00+01:00</updated>
+		<summary type="html"><![CDATA[<img src="https://pics.computerbase.de/1/2/6/1/7/8-d76544e25b3a0131/article-640x360.87ab5e18.jpg"><p>Weil sich ein ChatGPT-Abo zu schwer kündigen lässt, hat die Verbraucherzentrale Brandenburg eine Klage gegen OpenAI eingereicht. In dem Verfahren geht es auch noch um eine Klausel, die einseitige Preiserhöhungen bei Bedarf ermöglicht.</p>]]></summary>
+		
+		<author>
+			<name>Andreas Frischholz</name>
+		</author>
+		<category term="Wirtschaft" scheme="https://www.computerbase.de/news/wirtschaft/" />
+	</entry>
+
+</feed>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal Atom feed (the shape computerbase.de serves): <entry> elements,
+     ISO-8601 dates and the link as an href attribute instead of <link> text. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Test Atom Feed</title>
+  <link href="https://example.invalid/atom"/>
+  <updated>2026-11-28T21:22:00+01:00</updated>
+  <entry>
+    <title>Erster Eintrag mit Umlaut ö</title>
+    <link href="https://example.invalid/atom/1"/>
+    <updated>2026-11-28T21:22:00+01:00</updated>
+    <published>2026-11-28T21:22:00+01:00</published>
+    <summary>Nur ein Anrisstext, kein Artikel.</summary>
+  </entry>
+  <entry>
+    <title>Zweiter Eintrag ohne Datum</title>
+    <link href="https://example.invalid/atom/2"/>
+    <summary>Ohne published/updated kann kein Dateiname gebaut werden.</summary>
+  </entry>
+</feed>
