@@ -5,7 +5,8 @@ project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and maps each failure to the exit code and
 log level the pipeline prescribes.
 
-Usage:  python main.py -a | -o "ts ndr" | -l de -c politics | -h
+Usage:  python main.py scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
+        python main.py -h  lists the commands; scrape -h explains the selectors
 """
 
 from __future__ import annotations

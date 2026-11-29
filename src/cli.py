@@ -1,5 +1,10 @@
 """Command line parsing: turn argv into a ``Selection`` of feeds.
 
+The program dispatches on a command: ``python main.py <command> [options]``.
+``scrape`` is the only command so far and it carries the feed selectors, so the
+help page differs per command: ``python main.py -h`` lists the commands,
+``python main.py scrape -h`` explains the selectors.
+
 This module only understands the arguments themselves. Matching them against
 the configured feeds is the rss_reader's job, which is why an unknown ``-o`` id
 is reported there and not here.
@@ -8,9 +13,13 @@ is reported there and not here.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 _SELECTOR_FLAGS = ("-a/--all", "-o/--only", "-l/--language", "-c/--category")
+
+_SCRAPE = "scrape"
+_HELP_FLAGS = ("-h", "--help")
 
 
 class UsageError(Exception):
@@ -55,14 +64,14 @@ def _split_values(raw: str) -> tuple[str, ...]:
 
 
 class Cli:
-    """Builds the argument parser and produces a ``Selection``."""
+    """Builds the command parser and turns argv into a ``Selection``."""
 
-    _EPILOG = """\
+    _SCRAPE_EPILOG = """\
 examples:
-  python main.py -a                     all feeds in config.json
-  python main.py -o "ts ndr"            only Tagesschau and NDR
-  python main.py -l de -c tech          German AND tech -> ComputerBase only
-  python main.py -c "politics local"    politics OR local feeds
+  python main.py scrape -a                    all feeds in config.json
+  python main.py scrape -o "ts ndr"           only Tagesschau and NDR
+  python main.py scrape -l de -c tech         German AND tech -> ComputerBase only
+  python main.py scrape -c "politics local"   politics OR local feeds
 
 -a, -o, -l and -c are combined with AND; the space separated values inside one
 flag are OR'd. -a selects all feeds and is therefore the neutral element:
@@ -75,39 +84,71 @@ one, so put all values of a filter into a single quoted string.
             prog="python main.py",
             description="Scrape the RSS feeds from config.json and save every "
                         "article as a markdown file under export/<feed>/.",
-            epilog=self._EPILOG,
+            epilog="Every command has its own options; run "
+                   "'python main.py <command> -h' to see them.",
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
-        self._parser.add_argument("-a", "--all", action="store_true",
-                                  help="scrape every feed listed in config.json")
-        self._parser.add_argument("-o", "--only", metavar='"id id ..."',
-                                  help="only these feed ids from config.json")
-        self._parser.add_argument("-l", "--language", metavar='"lang ..."',
-                                  help="only feeds in these languages")
-        self._parser.add_argument("-c", "--category", metavar='"category ..."',
-                                  help="only feeds carrying one of these categories")
+        subparsers = self._parser.add_subparsers(dest="command", metavar="command")
+        self._scrape_parser = subparsers.add_parser(
+            _SCRAPE,
+            help="download the selected feeds and save their articles",
+            description="Download the feeds selected from config.json and save every "
+                        "article as a markdown file under export/<feed>/.",
+            epilog=self._SCRAPE_EPILOG,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        self._scrape_parser.add_argument("-a", "--all", action="store_true",
+                                         help="scrape every feed listed in config.json")
+        self._scrape_parser.add_argument("-o", "--only", metavar='"id id ..."',
+                                         help="only these feed ids from config.json")
+        self._scrape_parser.add_argument("-l", "--language", metavar='"lang ..."',
+                                         help="only feeds in these languages")
+        self._scrape_parser.add_argument("-c", "--category", metavar='"category ..."',
+                                         help="only feeds carrying one of these categories")
+        #: command -> how its parsed namespace becomes the pipeline's input. A new
+        #: command adds a subparser here and one entry to this table.
+        self._parsers: dict[str, argparse.ArgumentParser] = {_SCRAPE: self._scrape_parser}
+        self._builders: dict[str, Callable[[argparse.Namespace], Selection]] = {
+            _SCRAPE: self._scrape_selection,
+        }
+
+    @property
+    def commands(self) -> tuple[str, ...]:
+        return tuple(self._builders)
 
     def help_text(self) -> str:
+        """The top level help page: which commands exist."""
         return self._parser.format_help()
 
-    def parse(self, argv: list[str]) -> Selection:
-        """Parse argv. ``--help`` exits through argparse; anything invalid raises.
+    def command_help_text(self, command: str) -> str:
+        """The help page of one command, used when its own arguments are wrong."""
+        return self._parsers[command].format_help()
 
-        With no arguments at all a UsageError carrying the help page is raised,
-        so the caller can print the info plus the help page and stop.
+    def parse(self, argv: list[str]) -> Selection:
+        """Parse argv: a command first, then that command's options.
+
+        A missing or unknown command raises a UsageError carrying the top level
+        help, so the caller prints both and stops with exit code 1. A bad option
+        *inside* a command stays an argparse error (exit code 2), which keeps the
+        distinction between "you called the program wrong" and "you handed a
+        command an option it does not have".
         """
         if not argv:
-            raise UsageError(
-                "no command line arguments given - one of "
-                + ", ".join(_SELECTOR_FLAGS) + " is required",
-                help_text=self.help_text(),
-            )
-        args = self._parser.parse_args(argv)
+            raise UsageError(self._command_required_message(), help_text=self.help_text())
+        command, *rest = argv
+        if command in _HELP_FLAGS:
+            self._parser.print_help()
+            raise SystemExit(0)
+        if command not in self._builders:
+            raise UsageError(self._command_required_message(argv), help_text=self.help_text())
+        return self._builders[command](self._parsers[command].parse_args(rest))
+
+    def _scrape_selection(self, args: argparse.Namespace) -> Selection:
         if not (args.all or args.only or args.language or args.category):
             raise UsageError(
                 "no feed filter given - one of "
                 + ", ".join(_SELECTOR_FLAGS) + " is required",
-                help_text=self.help_text(),
+                help_text=self.command_help_text(_SCRAPE),
             )
         return Selection(
             all_feeds=args.all,
@@ -115,3 +156,15 @@ one, so put all values of a filter into a single quoted string.
             languages=_split_values(args.language) if args.language else (),
             categories=_split_values(args.category) if args.category else (),
         )
+
+    def _command_required_message(self, argv: Sequence[str] = ()) -> str:
+        expected = "expected one of: " + ", ".join(self.commands)
+        words = [token for token in argv if not token.startswith("-")]
+        if words:
+            return f"unknown command '{words[0]}' - {expected}"
+        if any(token.lstrip("-") in ("a", "all", "o", "only", "l", "language", "c", "category")
+               for token in argv):
+            # The old call form: the selectors used to sit on the program itself.
+            return ("the feed selectors belong to a command now - try "
+                    + " ".join(["python main.py", _SCRAPE, *argv]))
+        return f"no command given - {expected}"

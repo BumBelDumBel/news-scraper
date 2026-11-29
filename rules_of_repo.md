@@ -29,7 +29,7 @@ code; user-facing explanation belongs in `README.md`.
   That tool is the only code allowed to hit the network, and it is not run by the suite.
 - Fixture files are pinned by feed-item index (`ITEMS` in that tool); refreshing them can
   swap which article a fixture is, which then requires new assertions.
-- Live scraping is for verification, not for iteration: `python main.py -o <id>` once, or a
+- Live scraping is for verification, not for iteration: `python main.py scrape -o <id>` once, or a
   single URL through `src.fetcher.Fetcher`, never a loop. ComputerBase answers request
   bursts with HTTP 429; the fetcher waits out `Retry-After` (capped at 20 s) before its one
   retry. Reuters blocks us entirely (CloudFront 401) — do not add it back without a new
