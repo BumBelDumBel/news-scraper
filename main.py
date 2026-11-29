@@ -5,8 +5,9 @@ project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and maps each failure to the exit code and
 log level the pipeline prescribes.
 
-Usage:  python main.py scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
+Usage:  python main.py [-d] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
         python main.py -h  lists the commands; scrape -h explains the selectors
+        -d switches on the per-article DEBUG lines, off by default
 """
 
 from __future__ import annotations
@@ -70,12 +71,15 @@ class Application:
 
     def run(self, argv: list[str]) -> int:
         try:
-            selection = self._cli.parse(argv)
+            invocation = self._cli.parse(argv)
         except UsageError as error:
             self._logger.warning(str(error))
             if error.help_text:
                 self._logger.plain(error.help_text)
             return EXIT_USAGE_ERROR
+        if invocation.debug:
+            self._logger.enable_debug()
+        selection = invocation.selection
 
         try:
             sources = self._reader.select(self._reader.read_config(self._config_path), selection)
@@ -144,13 +148,13 @@ class Application:
             path = self._saver.path_for(item)
             if self._saver.exists(path):
                 # Known before fetching: saves the HTTP request, not just the write.
-                self._logger.info(f"already on disk, not fetched: {path.name}", component)
+                self._logger.debug(f"already on disk, not fetched: {path.name}", component)
                 skipped += 1
                 continue
             try:
                 markdown = scraper.scrape(item)
             except SkipItem as error:
-                self._logger.info(f"skipping: {error}", component)
+                self._logger.debug(f"skipping: {error}", component)
                 non_article += 1
                 continue
             except ScrapeError as error:
@@ -158,7 +162,7 @@ class Application:
                 failed += 1
                 continue
             if self._saver.save(path, markdown):
-                self._logger.info(f"saved {path.name} <- {item.link}", component)
+                self._logger.debug(f"saved {path.name} <- {item.link}", component)
                 saved += 1
             else:
                 failed += 1

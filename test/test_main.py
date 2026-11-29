@@ -81,12 +81,33 @@ class TestHappyPath:
         first = Harness(harness.export_dir.parent)
         assert first.run(["scrape", "-o", "ts"]) == EXIT_OK
         again = Harness(first.export_dir.parent)
-        assert again.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert again.run(["-d", "scrape", "-o", "ts"]) == EXIT_OK
         assert FEED_URL in again.fetcher.requested
         assert ARTICLE_URL not in again.fetcher.requested
         assert "already on disk, not fetched: 2026-11-28 17-30 RXJzdGUgTWVs.md" in again.log
         assert "1 saved, 0 already existed" in first.log
         assert "0 saved, 1 already existed" in again.log
+
+
+class TestLogLevels:
+    """Per-article chatter is DEBUG and off by default; summaries stay INFO."""
+
+    def test_a_default_run_names_no_individual_article(self, harness):
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert "DEBUG" not in harness.log
+        assert "saved 2026-11-28 17-30 RXJzdGUgTWVs.md" not in harness.log
+        assert "1 saved, 0 already existed, 0 non-article, 1 failed, 1 undated" in harness.log
+        assert "[summary] 1 saved" in harness.log
+
+    def test_the_debug_flag_adds_the_per_article_lines(self, harness):
+        assert harness.run(["-d", "scrape", "-o", "ts"]) == EXIT_OK
+        assert "DEBUG" in harness.log
+        assert "saved 2026-11-28 17-30 RXJzdGUgTWVs.md" in harness.log
+
+    def test_anomalies_stay_visible_without_the_flag(self, harness):
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert "no publish date, skipping" in harness.log
+        assert "could not scrape" in harness.log
 
 
 class TestMissingScraper:

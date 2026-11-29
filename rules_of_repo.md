@@ -45,6 +45,9 @@ code; user-facing explanation belongs in `README.md`.
   `src/scrapers/`, fixtures, a test module. The registry discovers it; no central list edits.
   (The pipeline order, the base-class design and this recipe are architecture: they move to
   `docs/` when that task runs, and stay here until it does.)
+- Per-article chatter is `DEBUG`, off by default; `-d` before the command enables it
+  application-wide. Anomalies — undated item, scrape failure, unusable feed, rate-limit
+  wait — stay `WARNING`/`ERROR`, so a quiet run is never a silent one.
 - Markdown rules live once in `src/html_to_markdown.py`: paragraphs plus h1-h3 as headings,
   h4 and deeper flattened, everything else (lists, tables, quotes, media, teasers, share
   and promo boxes, site islands) dropped.

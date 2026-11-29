@@ -20,6 +20,7 @@ _SELECTOR_FLAGS = ("-a/--all", "-o/--only", "-l/--language", "-c/--category")
 
 _SCRAPE = "scrape"
 _HELP_FLAGS = ("-h", "--help")
+_DEBUG_FLAGS = ("-d", "--debug")
 
 
 class UsageError(Exception):
@@ -59,6 +60,19 @@ class Selection:
         return ", ".join(parts) if parts else "no filter"
 
 
+@dataclass(frozen=True)
+class Invocation:
+    """One program call: which command, what it should act on, how loud to be.
+
+    ``debug`` is deliberately not part of ``Selection``: the selection describes
+    feeds, while the log level applies to the whole application.
+    """
+
+    command: str
+    selection: Selection
+    debug: bool = False
+
+
 def _split_values(raw: str) -> tuple[str, ...]:
     return tuple(value.lower() for value in raw.split() if value)
 
@@ -88,6 +102,8 @@ one, so put all values of a filter into a single quoted string.
                    "'python main.py <command> -h' to see them.",
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
+        self._parser.add_argument("-d", "--debug", action="store_true",
+                                  help="also log the per-article detail (put it before the command)")
         subparsers = self._parser.add_subparsers(dest="command", metavar="command")
         self._scrape_parser = subparsers.add_parser(
             _SCRAPE,
@@ -124,24 +140,42 @@ one, so put all values of a filter into a single quoted string.
         """The help page of one command, used when its own arguments are wrong."""
         return self._parsers[command].format_help()
 
-    def parse(self, argv: list[str]) -> Selection:
-        """Parse argv: a command first, then that command's options.
+    def parse(self, argv: list[str]) -> Invocation:
+        """Parse argv: global options, then a command, then that command's options.
 
-        A missing or unknown command raises a UsageError carrying the top level
-        help, so the caller prints both and stops with exit code 1. A bad option
-        *inside* a command stays an argparse error (exit code 2), which keeps the
+        The command is picked out by hand instead of through argparse's own
+        subcommand handling, because that handling exits with code 2 and would
+        hide the top level help. A missing or unknown command therefore raises a
+        UsageError with the command list (exit code 1), while a bad option
+        *inside* a command stays an argparse error (exit code 2) - the
         distinction between "you called the program wrong" and "you handed a
         command an option it does not have".
         """
         if not argv:
             raise UsageError(self._command_required_message(), help_text=self.help_text())
-        command, *rest = argv
+
+        debug = False
+        position = 0
+        while position < len(argv) and argv[position] in _DEBUG_FLAGS:
+            debug = True
+            position += 1
+        command = argv[position] if position < len(argv) else ""
+        rest = argv[position + 1:]
+
         if command in _HELP_FLAGS:
             self._parser.print_help()
             raise SystemExit(0)
         if command not in self._builders:
-            raise UsageError(self._command_required_message(argv), help_text=self.help_text())
-        return self._builders[command](self._parsers[command].parse_args(rest))
+            raise UsageError(self._command_required_message(argv[position:]), help_text=self.help_text())
+        if stray := [token for token in rest if token in _DEBUG_FLAGS]:
+            raise UsageError(
+                f"{stray[0]} is a global option - it goes before the command: "
+                f"python main.py -d {command} ...", help_text=self.help_text())
+        return Invocation(
+            command=command,
+            selection=self._builders[command](self._parsers[command].parse_args(rest)),
+            debug=debug,
+        )
 
     def _scrape_selection(self, args: argparse.Namespace) -> Selection:
         if not (args.all or args.only or args.language or args.category):
@@ -162,8 +196,9 @@ one, so put all values of a filter into a single quoted string.
         words = [token for token in argv if not token.startswith("-")]
         if words:
             return f"unknown command '{words[0]}' - {expected}"
-        if any(token.lstrip("-") in ("a", "all", "o", "only", "l", "language", "c", "category")
-               for token in argv):
+        selectors = [token for token in argv
+                     if token.lstrip("-") in ("a", "all", "o", "only", "l", "language", "c", "category")]
+        if selectors:
             # The old call form: the selectors used to sit on the program itself.
             return ("the feed selectors belong to a command now - try "
                     + " ".join(["python main.py", _SCRAPE, *argv]))
