@@ -1,6 +1,6 @@
 """Convert a site's article container into plain markdown blocks.
 
-The vision keeps only paragraphs and the headlines h1-h3; everything else -
+The output keeps only paragraphs and the headlines h1-h3; everything else -
 lists, tables, quotes, captions, navigation, teasers, share buttons - is
 dropped. This module owns that rule once, the individual scrapers only supply
 which container, which junk subtrees and which text patterns belong to their

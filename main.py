@@ -1,9 +1,9 @@
 """Entry point of the news scraper.
 
 main.py holds no scraping logic of its own: it wires the components into the
-sequence the vision describes - arguments, config, feed selection, pre-flight
-scraper check, per item skip/fetch, save - and maps each failure to the exit
-code and log level it prescribes.
+project's pipeline - arguments, config, feed selection, pre-flight scraper
+check, per item skip/fetch, save - and maps each failure to the exit code and
+log level the pipeline prescribes.
 
 Usage:  python main.py -a | -o "ts ndr" | -l de -c politics | -h
 """

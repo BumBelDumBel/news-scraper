@@ -29,8 +29,8 @@ class ScrapeError(Exception):
 class SkipItem(Exception):
     """The linked page carries no article text on purpose (video, audio, gallery).
 
-    Not a failure: the vision drops images, videos and audio anyway, so such an
-    item is reported as info and does not count as an article failure.
+    Not a failure: the markdown rules drop images, videos and audio anyway, so
+    such an item is reported as info and is not counted as an article failure.
     """
 
 

@@ -1,8 +1,8 @@
 """Scraper registry: feed slug -> scraper class, discovered in this package.
 
 Adding a website means dropping a new module in here that defines an
-``ArticleScraper`` subclass with a ``slug`` - no central list to edit, which is
-what the vision asks for instead of an if/elif chain.
+``ArticleScraper`` subclass with a ``slug``: no central list to edit and no
+if/elif chain to grow with every site.
 """
 
 from __future__ import annotations

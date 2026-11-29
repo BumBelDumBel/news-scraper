@@ -37,7 +37,7 @@ class NdrScraper(ArticleScraper):
     )
     #: 24 of the 84 items in the current Niedersachsen feed are video pages,
     #: 5 are audio pages and 12 are picture galleries without an <article>
-    #: element - none of them holds article text, which the vision drops anyway.
+    #: element - none of them holds article text, which the markdown rules drop.
     non_article_selectors: ClassVar[tuple[str, ...]] = (
         "article.videopage",
         "article.audiopage",

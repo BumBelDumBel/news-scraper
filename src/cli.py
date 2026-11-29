@@ -17,7 +17,7 @@ class UsageError(Exception):
     """The command line arguments are missing or contradictory.
 
     ``help_text`` is carried along so the caller can show the help page right
-    after the message, as the vision asks for.
+    after the message: the user sees what went wrong and how to call the program.
     """
 
     def __init__(self, message: str, help_text: str = "") -> None:
