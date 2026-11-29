@@ -33,7 +33,7 @@ class TestSlug:
 
 
 class TestArticleId:
-    def test_worked_example_from_the_vision(self):
+    def test_worked_example_for_a_known_title(self):
         # 'Tagesschau' -> base64 'VGFnZXNzY2hhdQ==' -> first 12 characters.
         assert article_id("Tagesschau") == "VGFnZXNzY2hh"
 
@@ -60,7 +60,7 @@ class TestArticleId:
         assert article_id("Der Chef?") == "RGVyIENoZWY0"
 
     def test_an_empty_title_gives_an_empty_id(self):
-        # Degenerate feed data: the spec defines the id as a function of the title.
+        # Degenerate feed data: the naming rule defines the id from the title.
         assert article_id("") == ""
         assert article_id("   ") == ""
 

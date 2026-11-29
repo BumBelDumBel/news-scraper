@@ -63,7 +63,7 @@ daily-summary goal), settle it first.
 - Trunk is `main`, remote `origin` = `https://github.com/BumBelDumBel/news-scraper.git`.
 - Ignored and never staged: `export/` (generated output), `.venv/`, caches, `.idea/`,
   `tasks/` (task working notes, rules_of_work.md 1c).
-- `vision.md` is the original specification and is scheduled to be replaced by `docs/` plus
-  `README.md`. Until that task runs, behaviour changes still get folded into it on the same
-  branch — ask before extending it further.
+- There is no separate specification document: the code is the specification. This file and
+  `README.md` carry what a maintainer must not break; architecture prose is still to come in
+  `docs/`.
 
