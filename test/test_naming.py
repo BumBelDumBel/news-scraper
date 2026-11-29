@@ -1,6 +1,6 @@
 """Naming rules: feed slugs, article ids and file stems."""
 
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -89,7 +89,7 @@ class TestFileStem:
         # passes item.published straight through, so the feed time reaches the name.
         summer = datetime(2026, 6, 28, 17, 30, tzinfo=CES)
         assert file_stem(summer, "Tagesschau").startswith("2026-06-28 17-30")
-        assert file_stem(summer.astimezone(timezone.utc), "Tagesschau").startswith("2026-06-28 15-30")
+        assert file_stem(summer.astimezone(UTC), "Tagesschau").startswith("2026-06-28 15-30")
 
     def test_no_illegal_windows_characters(self):
         published = datetime(2026, 11, 28, 7, 5, tzinfo=CES)

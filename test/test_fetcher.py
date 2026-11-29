@@ -1,11 +1,21 @@
 """Fetcher: browser headers, the 10 s timeout and the single retry (no network)."""
 
+import re
+
 import pytest
 import requests
 
-from src.fetcher import (DEFAULT_RETRY_WAIT_SECONDS, DEFAULT_TIMEOUT_SECONDS,
-                         DEFAULT_USER_AGENT, MAX_RETRY_WAIT_SECONDS, PER_HOST_USER_AGENT,
-                         FetchError, Fetcher, retry_wait, user_agent_for)
+from src.fetcher import (
+    DEFAULT_RETRY_WAIT_SECONDS,
+    DEFAULT_TIMEOUT_SECONDS,
+    DEFAULT_USER_AGENT,
+    MAX_RETRY_WAIT_SECONDS,
+    PER_HOST_USER_AGENT,
+    Fetcher,
+    FetchError,
+    retry_wait,
+    user_agent_for,
+)
 from src.logger import Logger
 
 
@@ -77,7 +87,8 @@ class TestRetries:
 
     def test_a_persistent_failure_raises_fetch_error_after_the_retry(self):
         session = FakeSession(requests.Timeout("read timed out"), requests.Timeout("read timed out"))
-        with pytest.raises(FetchError, match="could not download https://example.invalid/x"):
+        with pytest.raises(FetchError,
+                           match=re.escape("could not download https://example.invalid/x")):
             Fetcher(session=session).get("https://example.invalid/x")
         assert session.attempts == 2
 

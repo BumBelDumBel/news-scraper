@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.scrapers.ndr import NdrScraper
 from src.scraper import SkipItem
+from src.scrapers.ndr import NdrScraper
 from test.helpers import fixture_bytes, render
 
 ARTICLE_LINK = "https://www.ndr.de/nachrichten/niedersachsen/was-chinesen-sich-vom-weihnachtsmann-in-himmelreich-wuenschen,himmelreich-102.html"

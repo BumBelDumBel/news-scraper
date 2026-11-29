@@ -8,15 +8,19 @@ in Windows file names, hence the dash in the time part.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from src.naming import file_stem
 from src.rss_reader import ArticleRef
+
+if TYPE_CHECKING:  # only needed for the constructor annotation
+    from src.logger import Logger
 
 
 class ArticleSaver:
     """Owns the export directory layout."""
 
-    def __init__(self, root: Path, logger=None) -> None:
+    def __init__(self, root: Path, logger: Logger | None = None) -> None:
         self._root = Path(root)
         self._logger = logger
 

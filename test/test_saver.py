@@ -1,7 +1,6 @@
 """Saver: export layout, skip-if-exists and write failures."""
 
 from io import StringIO
-from pathlib import Path
 
 import pytest
 
@@ -33,7 +32,7 @@ class TestPathFor:
 
 
 class TestSave:
-    def test_creates_the_folder_and_writes_utf8(self, saver, tmp_path):
+    def test_creates_the_folder_and_writes_utf8(self, saver):
         item = make_item(title="Beach-Boys-Mitgründer Mike Love ist tot")
         path = saver.path_for(item)
         assert saver.save(path, "# Titel\n\nGrüße, Straße, 85 Jahre.\n") is True

@@ -2,7 +2,6 @@
 
 import pytest
 
-from src.rss_reader import FeedSource
 from src.scraper import ArticleScraper, ScrapeError, SkipItem
 from src.scrapers import known_slugs, scraper_class
 from src.scrapers.ndr import NdrScraper

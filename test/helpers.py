@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from src.fetcher import FetchError, Fetcher
+from src.fetcher import Fetcher, FetchError
 from src.rss_reader import ArticleRef, FeedSource
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"

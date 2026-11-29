@@ -8,3 +8,6 @@ export/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# PyCharm / IntelliJ per-project settings
+.idea/

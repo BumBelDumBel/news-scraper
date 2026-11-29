@@ -11,8 +11,24 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RET", "ARG", "RUF"]
+ignore = [
+    "B024",    # a scraper is configured through class variables, it has no methods to make abstract
+    "RUF001",  # smart quotes and dashes are part of the real article text under test
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The fixture tool has to extend sys.path before it can import from src.
+"tools/*.py" = ["E402"]

@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from xml.etree import ElementTree
 
 from src.cli import Selection
-from src.fetcher import FetchError, Fetcher
+from src.fetcher import Fetcher, FetchError
 from src.naming import slug as feed_slug
 
 if TYPE_CHECKING:  # only needed for the constructor annotation
@@ -79,7 +79,7 @@ class FeedContents:
 class RssReader:
     """Config loading, feed selection and feed parsing."""
 
-    def __init__(self, fetcher: Fetcher, logger: "Logger | None" = None) -> None:
+    def __init__(self, fetcher: Fetcher, logger: Logger | None = None) -> None:
         self._fetcher = fetcher
         self._logger = logger
 
@@ -154,8 +154,8 @@ class RssReader:
                 return False
             if selection.languages and source.lang.strip().lower() not in selection.languages:
                 return False
-            if selection.categories and not (set(source.category) & set(selection.categories)):
-                return False
+            if selection.categories:
+                return bool(set(source.category) & set(selection.categories))
             return True
 
         return [source for source in sources if matches(source)]
@@ -182,7 +182,8 @@ class RssReader:
 
     def _parse_entry_tag(self, source: FeedSource, entry: ElementTree.Element) -> ArticleRef:
         title = _text(entry, "title") or _text(entry, f"{ATOM}title") or ""
-        link = _text(entry, "link") or _text(entry, f"{ATOM}link") or _attr(entry, f"{ATOM}link", "href")
+        link = (_text(entry, "link") or _text(entry, f"{ATOM}link")
+                or _attr(entry, f"{ATOM}link", "href"))
         published = _parse_date(
             _text(entry, "pubDate")
             or _text(entry, f"{ATOM}published")

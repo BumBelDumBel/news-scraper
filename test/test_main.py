@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from main import EXIT_OK, EXIT_USAGE_ERROR, Application
 from src.logger import Logger
-from main import Application, EXIT_OK, EXIT_USAGE_ERROR
 from test.helpers import StubFetcher, fixture_bytes
 
 FEED_URL = "https://example.invalid/feed.xml"

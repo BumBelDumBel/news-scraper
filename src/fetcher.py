@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from importlib.metadata import version as package_version
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 import requests
+
+if TYPE_CHECKING:  # only needed for the constructor annotation
+    from src.logger import Logger
 
 #: Some news sites answer the default 'python-requests/...' agent with 403.
 DEFAULT_USER_AGENT = (
@@ -38,7 +43,7 @@ class FetchError(Exception):
     """A URL could not be downloaded, even after the retry."""
 
 
-def retry_wait(response) -> float:
+def retry_wait(response: requests.Response | None) -> float:
     """Seconds to wait before the retry, as the site itself asks.
 
     ComputerBase answers a burst of article requests with 429 Too Many
@@ -65,7 +70,8 @@ class Fetcher:
     """
 
     def __init__(self, timeout: float = DEFAULT_TIMEOUT_SECONDS, retries: int = 1,
-                 session=None, logger=None, sleep=time.sleep) -> None:
+                 session: requests.Session | None = None, logger: Logger | None = None,
+                 sleep: Callable[[float], None] = time.sleep) -> None:
         self._timeout = timeout
         self._retries = max(0, retries)
         self._session = session if session is not None else requests.Session()

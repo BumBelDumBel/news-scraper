@@ -31,7 +31,8 @@ class Logger:
         self._stream = stream if stream is not None else sys.stdout
         if colour is None:
             # Honour the de-facto NO_COLOR convention and non-interactive output.
-            colour = "NO_COLOR" not in os.environ and getattr(self._stream, "isatty", lambda: False)()
+            interactive = getattr(self._stream, "isatty", lambda: False)()
+            colour = "NO_COLOR" not in os.environ and interactive
         self._colour = colour
 
     def info(self, message: str, component: str = "") -> None:

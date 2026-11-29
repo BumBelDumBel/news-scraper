@@ -66,6 +66,12 @@ class ArticleExtractor:
         return soup.select_one(self._container_selector)
 
     def blocks(self, container: Tag) -> list[Block]:
+        """Collect the kept blocks; removes junk from *container* in the process.
+
+        The junk removal uses ``decompose()``, so the tree handed in is modified.
+        The base scraper relies on that and still reads its own links afterwards,
+        which works because nothing it needs sits inside the article container.
+        """
         for tag_name in _NEVER_KEPT_TAGS:
             for tag in container.find_all(tag_name):
                 tag.decompose()
@@ -93,7 +99,6 @@ class ArticleExtractor:
         parts = [f"# {normalised_title(title)}"]
         parts.extend(block.to_markdown() for block in blocks)
         return "\n\n".join(parts) + "\n"
-
 
     def _make_block(self, tag: Tag) -> Block | None:
         # get_text("") keeps inline markup invisible without inserting spaces in

@@ -22,12 +22,12 @@ from urllib.parse import urljoin
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from bs4 import BeautifulSoup  # noqa: E402
+from bs4 import BeautifulSoup
 
-from src.fetcher import FetchError, Fetcher  # noqa: E402
-from src.rss_reader import ATOM  # noqa: E402
-from src.scraper import HTML_PARSER  # noqa: E402
-from src.scrapers import scraper_class  # noqa: E402
+from src.fetcher import Fetcher, FetchError
+from src.rss_reader import ATOM
+from src.scraper import HTML_PARSER
+from src.scrapers import scraper_class
 
 DEFAULT_FIXTURES = ROOT / "test" / "fixtures"
 
@@ -88,10 +88,8 @@ def feed_links(payload: bytes) -> list[str]:
     links: list[str] = []
     for entry in entries:
         atom_link = entry.find(f"{ATOM}link")
-        if atom_link is not None:
-            href = str(atom_link.get("href") or "")
-        else:
-            href = entry.findtext("link") or ""
+        href = (str(atom_link.get("href") or "") if atom_link is not None
+                else entry.findtext("link") or "")
         links.append(href.strip())
     return links
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from src.cli import Selection
-from src.rss_reader import (ConfigError, FeedLoadError, RssReader, UnknownIdError)
+from src.rss_reader import ConfigError, FeedLoadError, RssReader, UnknownIdError
 from test.helpers import StubFetcher, fixture_bytes, make_source
 
 CONFIG = [
@@ -189,6 +189,3 @@ class TestFeedParsing:
         reader = reader_with(failing=("https://example.invalid/down.xml",))
         with pytest.raises(FeedLoadError, match="unreachable"):
             reader.load_feed(source)
-
-
-from datetime import timedelta  # noqa: E402  (used above in a test)
