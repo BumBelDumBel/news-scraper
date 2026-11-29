@@ -66,22 +66,22 @@ def harness(tmp_path) -> Harness:
 
 class TestHappyPath:
     def test_a_markdown_file_lands_in_the_feed_folder(self, harness):
-        assert harness.run(["-o", "ts"]) == EXIT_OK
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert harness.files() == ["2026-11-28 17-30 RXJzdGUgTWVs.md"]
         path = next(harness.export_dir.rglob("*.md"))
         assert path.read_text(encoding="utf-8").startswith("# Erste Meldung\n")
 
     def test_undated_and_failing_items_are_logged_and_the_run_still_succeeds(self, harness):
-        assert harness.run(["-o", "ts"]) == EXIT_OK
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "no publish date, skipping: 'Zweite ohne Datum'" in harness.log
         assert "could not scrape" in harness.log
         assert "1 saved, 0 already existed, 0 non-article, 1 failed, 1 undated" in harness.log
 
     def test_the_article_is_not_fetched_again_once_it_is_on_disk(self, harness):
         first = Harness(harness.export_dir.parent)
-        assert first.run(["-o", "ts"]) == EXIT_OK
+        assert first.run(["scrape", "-o", "ts"]) == EXIT_OK
         again = Harness(first.export_dir.parent)
-        assert again.run(["-o", "ts"]) == EXIT_OK
+        assert again.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert FEED_URL in again.fetcher.requested
         assert ARTICLE_URL not in again.fetcher.requested
         assert "already on disk, not fetched: 2026-11-28 17-30 RXJzdGUgTWVs.md" in again.log
@@ -91,42 +91,42 @@ class TestHappyPath:
 
 class TestMissingScraper:
     def test_a_feed_without_a_scraper_stops_the_run_before_anything_is_fetched(self, harness):
-        assert harness.run(["-a"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-a"]) == EXIT_USAGE_ERROR
         assert "no scraper for feed Fake Magazine (would need src/scrapers/fake_magazine.py)" in harness.log
         assert "implemented feeds: computerbase, ndr, tagesschau" in harness.log
         assert harness.fetcher.requested == []
         assert not harness.export_dir.exists()
 
     def test_the_error_survives_a_filter_that_only_pulls_in_the_broken_feed(self, harness):
-        assert harness.run(["-l", "de", "-c", "tech"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-l", "de", "-c", "tech"]) == EXIT_USAGE_ERROR
         assert harness.fetcher.requested == []
 
 
 class TestSelectorErrors:
     def test_no_arguments_shows_the_help_page(self, harness):
         assert harness.run([]) == EXIT_USAGE_ERROR
-        assert "no command line arguments" in harness.log
+        assert "no command given" in harness.log
         assert "usage: python main.py" in harness.log
 
     def test_an_unknown_id_aborts(self, harness):
-        assert harness.run(["-o", "es"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-o", "es"]) == EXIT_USAGE_ERROR
         assert "'es' is not a valid id" in harness.log
 
     def test_filters_without_a_match_warn_and_exit_cleanly(self, harness):
-        assert harness.run(["-c", "finance"]) == EXIT_OK
+        assert harness.run(["scrape", "-c", "finance"]) == EXIT_OK
         assert "no feed matches category=finance - nothing to do" in harness.log
         assert harness.fetcher.requested == []
 
     def test_a_broken_config_file_is_fatal(self, tmp_path):
         runner = Harness(tmp_path)
         runner.config_path.write_text("{not json", encoding="utf-8")
-        assert runner.run(["-a"]) == EXIT_USAGE_ERROR
+        assert runner.run(["scrape", "-a"]) == EXIT_USAGE_ERROR
         assert "not valid JSON" in runner.log
 
 
 class TestFeedFailures:
     def test_an_unreachable_feed_is_logged_and_the_run_continues(self, tmp_path):
         runner = Harness(tmp_path, pages={}, failing=(FEED_URL,))
-        assert runner.run(["-o", "ts"]) == EXIT_OK
+        assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "feed not usable:" in runner.log
         assert "0 saved, 0 already existed, 0 non-article pages, 0 article failures" in runner.log

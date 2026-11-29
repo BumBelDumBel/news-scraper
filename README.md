@@ -16,11 +16,12 @@ is dev-only.
 ## Run
 
 ```bash
-python main.py -a                    # every feed in config.json
-python main.py -o "ts ndr"           # only these feed ids
-python main.py -l de -c tech         # German AND tech feeds
-python main.py -c "politics local"   # politics OR local feeds
-python main.py -h                    # help page
+python main.py scrape -a                    # every feed in config.json
+python main.py scrape -o "ts ndr"           # only these feed ids
+python main.py scrape -l de -c tech         # German AND tech feeds
+python main.py scrape -c "politics local"   # politics OR local feeds
+python main.py -h                           # list the commands
+python main.py scrape -h                    # the scrape selectors
 ```
 
 `-o`, `-l` and `-c` combine with AND, the space separated values inside one flag
@@ -72,7 +73,7 @@ their paragraphs and headings, their measurement tables and figures are dropped
 like everywhere else. A page whose next-page link is broken counts as one failed
 article; the rest of the feed is unaffected.
 
-All four feeds in `config.json` are implemented, so `python main.py -a` runs
+All four feeds in `config.json` are implemented, so `python main.py scrape -a` runs
 the whole set. ComputerBase throttles a burst of requests with HTTP 429: the
 single retry then waits for the site's own `Retry-After` header (capped at 20 s)
 instead of retrying straight back into the same window.
