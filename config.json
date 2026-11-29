@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ComputerBase",
+    "id": "cb",
+    "lang": "de",
+    "category": ["tech", "gaming"],
+    "link": "https://www.computerbase.de/rss/news.xml"
+  },
+  {
+    "name": "Tagesschau",
+    "id": "ts",
+    "lang": "de",
+    "category": ["politics"],
+    "link": "https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml"
+  },
+  {
+    "name": "NDR",
+    "id": "ndr",
+    "lang": "de",
+    "category": ["local"],
+    "link": "https://www.ndr.de/nachrichten/niedersachsen/index~rss2.xml"
+  },
+  {
+    "name": "The Guardian",
+    "id": "guardian",
+    "lang": "en",
+    "category": ["world"],
+    "link": "https://www.theguardian.com/world/rss"
+  }
+]

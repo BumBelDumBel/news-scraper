@@ -1,0 +1,10 @@
+# generated scraper output
+export/
+
+# uv / virtualenv
+.venv/
+
+# python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

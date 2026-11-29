@@ -1,0 +1,18 @@
+[project]
+name = "news-scraper"
+version = "0.1.0"
+description = "Scrape RSS feeds and save each article as a markdown file"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.32",
+    "beautifulsoup4>=4.12",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "-q"
