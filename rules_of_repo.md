@@ -35,7 +35,7 @@ code; user-facing explanation belongs in `README.md`.
   retry. Reuters blocks us entirely (CloudFront 401) — do not add it back without a new
   network.
 
-## Behavioural invariants
+## Constraints the code does not show
 
 - The target file name is computed from feed metadata before any request; an existing file
   means the article is not fetched at all. That skip is the design, not an optimisation.
@@ -43,23 +43,27 @@ code; user-facing explanation belongs in `README.md`.
 - A scraper is a subclass of `ArticleScraper` carrying class variables only (selectors, text
   patterns, pagination) — no per-site methods. Adding a site: config entry, one module in
   `src/scrapers/`, fixtures, a test module. The registry discovers it; no central list edits.
+  (The pipeline order, the base-class design and this recipe are architecture: they move to
+  `docs/` when that task runs, and stay here until it does.)
 - Markdown rules live once in `src/html_to_markdown.py`: paragraphs plus h1-h3 as headings,
   h4 and deeper flattened, everything else (lists, tables, quotes, media, teasers, share
   and promo boxes, site islands) dropped.
 
-## Known deferred defect (do not fix unasked)
+## Known defect, deliberately unfixed
 
 The article id is the first 12 characters of base64(title), which encodes only the first 9
 bytes. Two same-minute items with a shared title prefix therefore map to one file name and
 the second article is silently never fetched — reproducible in the NDR feed
-("Nachrichten aus dem Studio Lüneburg" / "… Osnabrück"). The supervisor deferred this on
-2026-11-29. If cross-feed identity or an article database ever becomes part of the work
-(the daily-summary goal), revisit it first.
+("Nachrichten aus dem Studio Lüneburg" / "… Osnabrück"). Do not fix this without an
+instruction. If cross-feed identity or an article database becomes part of the work (the
+daily-summary goal), settle it first.
 
 ## Repository layout notes
 
 - Trunk is `main`, remote `origin` = `https://github.com/BumBelDumBel/news-scraper.git`.
-- Ignored and never staged: `export/` (generated output), `.venv/`, caches, `.idea/`.
+- Ignored and never staged: `export/` (generated output), `.venv/`, caches, `.idea/`,
+  `tasks/` (task working notes, rules_of_work.md 1c).
 - `vision.md` is the original specification and is scheduled to be replaced by `docs/` plus
   `README.md`. Until that task runs, behaviour changes still get folded into it on the same
   branch — ask before extending it further.
+
