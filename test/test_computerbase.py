@@ -74,6 +74,18 @@ class TestShortNewsItem:
         assert "deaktivierte Werbeblocker" not in body
         assert "ComputerBase Pro" not in body
 
+    def test_the_deal_shoutbox_is_dropped_even_when_it_uses_body_paragraphs(self):
+        # In the current markup the shoutbox holds no <p>, so it would vanish by
+        # accident; the selector is what makes it robust against a relaunch.
+        page = (b'<html><body><div class="article-view__content">'
+                b'<p class="text-p">Echter Artikeltext.</p>'
+                b'<div class="shoutbox-container">'
+                b'<p class="text-p">Black Friday Tech Deals [Anzeige] - bis zu 65 % sparen</p>'
+                b'</div></body></html>')
+        body = scrape(TESTARTICLE, pages={TESTARTICLE: page})
+        assert "Echter Artikeltext." in body
+        assert "Black Friday" not in body
+
     def test_inline_markup_is_flattened_without_gluing_words(self):
         body = scrape(SHORTNEWS)
         assert "  " not in body.replace("\n", "")

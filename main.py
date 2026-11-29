@@ -14,7 +14,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.cli import Cli, Selection, UsageError
+from src.cli import Cli, UsageError
 from src.fetcher import Fetcher
 from src.logger import Logger
 from src.rss_reader import (
@@ -105,7 +105,8 @@ class Application:
 
     # --------------------------------------------------------------- internals
 
-    def _resolve_scrapers(self, sources: list[FeedSource]) -> dict[str, type[ArticleScraper]] | None:
+    def _resolve_scrapers(
+            self, sources: list[FeedSource]) -> dict[str, type[ArticleScraper]] | None:
         """Pre-flight check: a feed without an implementation stops the run."""
         resolved: dict[str, type[ArticleScraper]] = {}
         missing: list[str] = []
@@ -122,7 +123,7 @@ class Application:
             return None
         return resolved
 
-    def _run_feed(self, source: FeedSource, scraper_class_: type[ArticleScraper],
+    def _run_feed(self, source: FeedSource, implementation: type[ArticleScraper],
                   stats: RunStats) -> None:
         component = source.name
         try:
@@ -132,7 +133,7 @@ class Application:
             stats.feed_failures += 1
             return
 
-        scraper = scraper_class_(self._fetcher, self._logger)
+        scraper = implementation(self._fetcher)
         saved = skipped = failed = undated = non_article = 0
         for item in feed.items:
             if item.published is None:

@@ -15,8 +15,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from src.fetcher import FetchError, Fetcher
-from src.html_to_markdown import ArticleExtractor, Block
+from src.fetcher import Fetcher, FetchError
+from src.html_to_markdown import BLOCK_TAGS, ArticleExtractor, Block
 from src.rss_reader import ArticleRef
 
 HTML_PARSER = "html.parser"
@@ -42,7 +42,7 @@ class ArticleScraper(ABC):
     #: CSS selector of the element that holds the article body.
     container_selector: ClassVar[str] = ""
     #: Tags kept as blocks; h1-h3 become headings, h4 and deeper plain text.
-    block_tags: ClassVar[tuple[str, ...]] = ("p", "h1", "h2", "h3", "h4", "h5", "h6")
+    block_tags: ClassVar[tuple[str, ...]] = BLOCK_TAGS
     #: Body blocks that are not a direct child of the container.
     extra_block_selectors: ClassVar[tuple[str, ...]] = ()
     #: Subtrees to remove: navigation, teasers, bylines, share boxes, ...
@@ -60,9 +60,8 @@ class ArticleScraper(ABC):
     #: Guard against a site whose pagination links circle back to themselves.
     max_pages: ClassVar[int] = 20
 
-    def __init__(self, fetcher: Fetcher, logger=None) -> None:
+    def __init__(self, fetcher: Fetcher) -> None:
         self._fetcher = fetcher
-        self._logger = logger
 
     def scrape(self, item: ArticleRef) -> str:
         """Return the markdown of one article, continuation pages included.
@@ -123,6 +122,7 @@ class ArticleScraper(ABC):
         return self.missing_article_element_is_non_article and soup.find("article") is None
 
     def extract_blocks(self, soup: BeautifulSoup) -> list[Block]:
+        """Body blocks of one page. Removes site junk from that page's tree."""
         extractor = self._extractor()
         container = extractor.find_container(soup)
         if container is None:

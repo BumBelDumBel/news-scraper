@@ -41,6 +41,7 @@ class ComputerBaseScraper(ArticleScraper):
         "div.article-view__rectangle",       # empty ad slot
         "div.article-view__below-content-ad",
         "div.text-asset",                    # deal box, embeds, download/glossary boxes
+        "div.shoutbox-container",            # "Black Friday Tech Deals [Anzeige]" shoutbox
         "figure",                            # images, polls, video players
         "table",                             # measurement tables
         "ul",                                # bullet lists inside the body
