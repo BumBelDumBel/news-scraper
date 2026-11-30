@@ -2,6 +2,7 @@
 
 import json
 from io import StringIO
+from itertools import count
 from pathlib import Path
 
 import pytest
@@ -45,10 +46,13 @@ class Harness:
         self.buffer = StringIO()
         self.logger = Logger(stream=self.buffer, colour=False)
         self.fetcher = StubFetcher(pages if pages is not None else PAGES, failing)
+        ids = count(1)
+        self.id_factory = lambda: f"uuid-{next(ids)}"
 
     def run(self, argv: list[str]) -> int:
         app = Application(logger=self.logger, config_path=self.config_path,
-                          export_dir=self.export_dir, fetcher=self.fetcher)
+                          export_dir=self.export_dir, fetcher=self.fetcher,
+                          id_factory=self.id_factory)
         return app.run(argv)
 
     @property
@@ -58,6 +62,9 @@ class Harness:
     def files(self) -> list[str]:
         return sorted(p.name for p in self.export_dir.rglob("*.md"))
 
+    def index(self) -> list[dict]:
+        return json.loads((self.export_dir / "index.json").read_text(encoding="utf-8"))
+
 
 @pytest.fixture
 def harness(tmp_path) -> Harness:
@@ -65,28 +72,66 @@ def harness(tmp_path) -> Harness:
 
 
 class TestHappyPath:
-    def test_a_markdown_file_lands_in_the_feed_folder(self, harness):
+    def test_a_uuid_markdown_file_lands_in_the_feed_folder(self, harness):
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
-        assert harness.files() == ["2026-11-28 17-30 RXJzdGUgTWVs.md"]
+        assert harness.files() == ["uuid-1.md"]
         path = next(harness.export_dir.rglob("*.md"))
         assert path.read_text(encoding="utf-8").startswith("# Erste Meldung\n")
+
+    def test_the_manifest_records_the_article_with_utc_date(self, harness):
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert harness.index() == [
+            {
+                "title": "Erste Meldung",
+                "source": "tagesschau",
+                "link": ARTICLE_URL,
+                "file": "uuid-1",
+                "pubDate": "2026-11-28T16:30:00Z",
+            }
+        ]
 
     def test_undated_and_failing_items_are_logged_and_the_run_still_succeeds(self, harness):
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "no publish date, skipping: 'Zweite ohne Datum'" in harness.log
         assert "could not scrape" in harness.log
-        assert "1 saved, 0 already existed, 0 non-article, 1 failed, 1 undated" in harness.log
+        assert "1 saved, 0 already in index, 0 non-article, 1 failed, 1 undated" in harness.log
 
-    def test_the_article_is_not_fetched_again_once_it_is_on_disk(self, harness):
+    def test_the_article_is_not_fetched_again_once_it_is_in_the_index(self, harness):
         first = Harness(harness.export_dir.parent)
         assert first.run(["scrape", "-o", "ts"]) == EXIT_OK
         again = Harness(first.export_dir.parent)
         assert again.run(["-v", "scrape", "-o", "ts"]) == EXIT_OK
         assert FEED_URL in again.fetcher.requested
         assert ARTICLE_URL not in again.fetcher.requested
-        assert "already on disk, not fetched: 2026-11-28 17-30 RXJzdGUgTWVs.md" in again.log
-        assert "1 saved, 0 already existed" in first.log
-        assert "0 saved, 1 already existed" in again.log
+        assert f"link already in the index, not fetched: {ARTICLE_URL}" in again.log
+        assert "1 saved, 0 already in index" in first.log
+        assert "0 saved, 1 already in index" in again.log
+
+    def test_the_manifest_is_only_written_when_the_run_saved_something(self, harness):
+        runner = Harness(harness.export_dir.parent, pages={}, failing=(FEED_URL,))
+        assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert not (runner.export_dir / "index.json").exists()
+
+
+class TestOrphans:
+    def test_unindexed_files_are_counted_in_a_closing_warning(self, harness):
+        legacy = harness.export_dir / "tagesschau"
+        legacy.mkdir(parents=True)
+        (legacy / "2026-11-26 09-30 VFNNQy1GYWJy.md").write_text("alt", encoding="utf-8")
+        (legacy / "notes.txt").write_text("kein artikel", encoding="utf-8")
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert "1 orphaned article files under export/ - 'list --orphans' shows them" in harness.log
+
+    def test_a_clean_run_says_nothing_about_orphans(self, harness):
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
+        assert "orphan" not in harness.log
+
+    def test_a_broken_manifest_is_fatal_and_touches_nothing(self, harness):
+        harness.export_dir.mkdir(parents=True)
+        (harness.export_dir / "index.json").write_text("{not json", encoding="utf-8")
+        assert harness.run(["scrape", "-o", "ts"]) == EXIT_FAILURE
+        assert "not valid JSON" in harness.log
+        assert harness.fetcher.requested == []
 
 
 class TestLogLevels:
@@ -95,14 +140,14 @@ class TestLogLevels:
     def test_a_default_run_names_no_individual_article(self, harness):
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "DEBUG" not in harness.log
-        assert "saved 2026-11-28 17-30 RXJzdGUgTWVs.md" not in harness.log
-        assert "1 saved, 0 already existed, 0 non-article, 1 failed, 1 undated" in harness.log
+        assert "saved uuid-1.md" not in harness.log
+        assert "1 saved, 0 already in index, 0 non-article, 1 failed, 1 undated" in harness.log
         assert "[summary] 1 saved" in harness.log
 
     def test_the_verbose_flag_adds_the_per_article_lines(self, harness):
         assert harness.run(["-v", "scrape", "-o", "ts"]) == EXIT_OK
         assert "DEBUG" in harness.log
-        assert "saved 2026-11-28 17-30 RXJzdGUgTWVs.md" in harness.log
+        assert "saved uuid-1.md" in harness.log
 
     def test_anomalies_stay_visible_without_the_flag(self, harness):
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
@@ -150,4 +195,4 @@ class TestFeedFailures:
         runner = Harness(tmp_path, pages={}, failing=(FEED_URL,))
         assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "feed not usable:" in runner.log
-        assert "0 saved, 0 already existed, 0 non-article pages, 0 article failures" in runner.log
+        assert "0 saved, 0 already in index, 0 non-article pages, 0 article failures" in runner.log

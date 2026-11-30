@@ -4,8 +4,9 @@ Two feed shapes are supported, because config.json mixes them: RSS 2.0
 (``<item>``, RFC-822 ``pubDate``, ``<link>`` text - tagesschau, NDR) and Atom
 (``<entry>``, ISO-8601 dates, ``<link href=...>`` - computerbase).
 
-A date is read as written: its own offset is preserved and never converted, so
-the published time can be compared against the feed's local time.
+A date is read as written: its own offset is preserved through parsing, and
+nothing here converts it. The one conversion happens where an article is
+stored, in ArticleIndex, which keeps the publish time as UTC.
 """
 
 from __future__ import annotations
