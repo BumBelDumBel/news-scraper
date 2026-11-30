@@ -1,7 +1,9 @@
 """End-to-end pipeline through Application.run - offline via StubFetcher."""
 
 import json
+import os
 import re
+import stat
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from itertools import count
@@ -135,6 +137,35 @@ class TestOrphans:
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_FAILURE
         assert "not valid JSON" in harness.log
         assert harness.fetcher.requested == []
+
+
+class TestManifestWriteFailures:
+    """A manifest that cannot be rewritten must never leave phantom entries."""
+
+    def test_scrape_reports_a_blocked_manifest_and_still_closes_cleanly(self, harness):
+        harness.export_dir.mkdir(parents=True)
+        manifest = harness.export_dir / "index.json"
+        manifest.write_text("[]", encoding="utf-8")
+        os.chmod(manifest, stat.S_IREAD)
+        try:
+            assert harness.run(["scrape", "-o", "ts"]) == EXIT_FAILURE
+        finally:
+            os.chmod(manifest, stat.S_IWRITE | stat.S_IREAD)
+        assert "could not write" in harness.log
+        assert "[summary] 1 saved" in harness.log
+        assert "1 orphaned article files" in harness.log
+        assert harness.files() == ["uuid-1.md"]
+
+    def test_remove_keeps_every_file_when_the_manifest_rewrite_fails(self, saved):
+        manifest = saved.export_dir / "index.json"
+        os.chmod(manifest, stat.S_IREAD)
+        try:
+            assert saved.run(["remove", "--all"]) == EXIT_FAILURE
+        finally:
+            os.chmod(manifest, stat.S_IWRITE | stat.S_IREAD)
+        assert "article files were kept" in saved.log
+        assert saved.files() == ["uuid-1.md", "uuid-2.md"]
+        assert len(saved.index()) == 2
 
 
 class TestLogLevels:
@@ -290,6 +321,12 @@ class TestList:
         assert saved.run(["list", "--orphans"]) == EXIT_OK
         assert "no orphaned files under export/" in saved.log
 
+    def test_short_lists_index_and_title_only(self, saved):
+        assert saved.run(["list", "-s"]) == EXIT_OK
+        # Plain output lines carry no log prefix.
+        rows = [line for line in saved.log.splitlines() if not re.match(r"\d\d:\d\d:\d\d ", line)]
+        assert rows == ["0 Frische Meldung", "1 Alte Meldung"]
+
 
 class TestRemove:
     def test_the_time_filter_removes_only_old_articles_with_their_entries(self, saved):
@@ -341,6 +378,11 @@ class TestGet:
         (saved.export_dir / "tagesschau" / "uuid-1.md").unlink()
         assert saved.run(["get", "0"]) == EXIT_FAILURE
         assert "article file not on disk" in saved.log
+
+    def test_an_unreadable_article_file_is_logged_not_a_traceback(self, saved):
+        (saved.export_dir / "tagesschau" / "uuid-1.md").write_bytes(b"\xffnot utf-8\xfe")
+        assert saved.run(["get", "0"]) == EXIT_FAILURE
+        assert "could not read" in saved.log
 
     def test_get_without_an_index_stops_through_argparse(self, saved):
         with pytest.raises(SystemExit) as caught:

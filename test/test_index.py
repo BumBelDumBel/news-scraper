@@ -1,12 +1,16 @@
 """The manifest: round trip, validation, UTC dates and orphan detection."""
 
 import json
+import os
+import stat
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
+from io import StringIO
 
 import pytest
 
 from src.index import ArticleIndex, IndexFormatError
+from src.logger import Logger
 from test.helpers import CET, make_item, make_source
 
 
@@ -133,6 +137,37 @@ class TestValidation:
         assert index.entries[0].published_utc_iso == "2026-11-28T16:30:00Z"
 
 
+class TestPathSafety:
+    """source and file are joined into paths - the load step keeps them inside export/."""
+
+    @pytest.mark.parametrize("source", [
+        "..", "../escape", "a/b", "a\\b", "Upper", "a b", "a.b", "",
+    ])
+    def test_the_source_must_be_a_plain_feed_slug(self, index, source):
+        write_manifest(index, [{"title": "t", "source": source, "link": "l", "file": "f",
+                                "pubDate": "2026-11-28T16:30:00Z"}])
+        with pytest.raises(IndexFormatError, match="not a feed slug"):
+            index.load()
+
+    @pytest.mark.parametrize("file", [
+        "..", "../evil", "a/b", "a\\b", "name.md", "a b", "",
+    ])
+    def test_the_file_must_be_a_plain_name_without_dots(self, index, file):
+        write_manifest(index, [{"title": "t", "source": "tagesschau", "link": "l", "file": file,
+                                "pubDate": "2026-11-28T16:30:00Z"}])
+        with pytest.raises(IndexFormatError, match="not a plain file name"):
+            index.load()
+
+    def test_ordinary_slugs_and_uuids_pass(self, index):
+        write_manifest(index, [
+            {"title": "t", "source": "spiegel_online", "link": "l",
+             "file": "e06d28a0-6200-4513-9ff9-e5442d57c58c",
+             "pubDate": "2026-11-28T16:30:00Z"},
+        ])
+        index.load()
+        assert index.entries[0].source == "spiegel_online"
+
+
 class TestOrphans:
     def test_files_not_listed_in_the_manifest_are_orphans(self, index):
         index.add(make_item(), "uuid-1")
@@ -160,3 +195,17 @@ class TestOrphans:
 
     def test_no_export_folder_at_all_means_no_orphans(self, index):
         assert index.unindexed_markdown() == []
+
+
+class TestSaveFailure:
+    def test_a_blocked_manifest_write_is_reported_not_raised(self, index):
+        index.add(make_item(), "uuid-1")
+        assert index.save() is True
+        buffer = StringIO()
+        logger = Logger(stream=buffer, colour=False)
+        os.chmod(index.path, stat.S_IREAD)
+        try:
+            assert ArticleIndex(index.root, logger).save() is False
+        finally:
+            os.chmod(index.path, stat.S_IWRITE | stat.S_IREAD)
+        assert "could not write" in buffer.getvalue()

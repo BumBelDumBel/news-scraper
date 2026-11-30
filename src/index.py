@@ -7,19 +7,34 @@ article's identity is its position in the list (first entry = index 0).
 
 Dates are stored as ISO-8601 UTC ('Z'). Feed parsing keeps the offset the feed
 states; this module is the only place that converts.
+
+``source`` and ``file`` are joined into filesystem paths, so the load step
+validates them: ``source`` must be what naming.slug can produce, ``file`` a
+plain name without dots or separators. A manifest that steers paths outside
+export/ is rejected as malformed.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from src.rss_reader import ArticleRef
 
+if TYPE_CHECKING:
+    from src.logger import Logger
+
 INDEX_FILE_NAME = "index.json"
 _ENTRY_KEYS = ("title", "source", "link", "file", "pubDate")
+
+#: What naming.slug can produce - anything else could steer the path elsewhere.
+_SLUG_PATTERN = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*\Z")
+#: A plain file name: uuid characters only, so no dots, no separators, no '..'.
+_FILE_PATTERN = re.compile(r"[A-Za-z0-9_-]+\Z")
 
 
 class IndexFormatError(Exception):
@@ -44,8 +59,9 @@ class IndexEntry:
 class ArticleIndex:
     """The manifest list in memory, backed by export/index.json."""
 
-    def __init__(self, export_dir: Path) -> None:
+    def __init__(self, export_dir: Path, logger: Logger | None = None) -> None:
         self._dir = Path(export_dir)
+        self._logger = logger
         self._entries: list[IndexEntry] = []
 
     @property
@@ -110,8 +126,12 @@ class ArticleIndex:
     def set_entries(self, entries: list[IndexEntry]) -> None:
         self._entries = list(entries)
 
-    def save(self) -> None:
-        """Rewrite the whole manifest - once per run, after all scraping is done."""
+    def save(self) -> bool:
+        """Rewrite the whole manifest - once per run, after all scraping is done.
+
+        A write failure is reported, not raised (same rule as ArticleSaver):
+        the caller decides what the half-completed run means.
+        """
         payload = [
             {
                 "title": entry.title,
@@ -122,9 +142,15 @@ class ArticleIndex:
             }
             for entry in self._entries
         ]
-        self._dir.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-                             encoding="utf-8")
+        try:
+            self._dir.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                                 encoding="utf-8")
+        except OSError as error:
+            if self._logger is not None:
+                self._logger.error(f"could not write {self.path}: {error}")
+            return False
+        return True
 
     # ---------------------------------------------------------------------- orphans
 
@@ -149,11 +175,21 @@ def _parse_entry(index: int, entry: object) -> IndexEntry:
     if missing:
         raise IndexFormatError(
             f"index entry {index} is missing " + ", ".join(f"'{key}'" for key in missing))
+    source = str(entry["source"])
+    if not _SLUG_PATTERN.match(source):
+        raise IndexFormatError(
+            f"index entry {index} has source {source!r}, which is not a feed slug - "
+            f"it could point outside the export tree")
+    file = str(entry["file"])
+    if not _FILE_PATTERN.match(file):
+        raise IndexFormatError(
+            f"index entry {index} has file {file!r}, which is not a plain file name - "
+            f"it could point outside the export tree")
     return IndexEntry(
         title=str(entry["title"]),
-        source=str(entry["source"]),
+        source=source,
         link=str(entry["link"]),
-        file=str(entry["file"]),
+        file=file,
         published=_parse_utc(entry["pubDate"]),
     )
 

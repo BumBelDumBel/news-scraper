@@ -84,7 +84,7 @@ class Application:
         self._reader = RssReader(self._fetcher, self._logger)
         saver_args = {} if id_factory is None else {"id_factory": id_factory}
         self._saver = ArticleSaver(Path(export_dir), self._logger, **saver_args)
-        self._index = ArticleIndex(Path(export_dir))
+        self._index = ArticleIndex(Path(export_dir), self._logger)
 
     # ------------------------------------------------------------------ public
 
@@ -144,15 +144,23 @@ class Application:
         known_links = self._index.links
         for source in sources:
             self._run_feed(source, scrapers[source.slug], stats, known_links)
+        manifest_written = True
         if stats.saved:
-            self._index.save()
+            manifest_written = self._index.save()
         self._logger.info(stats.summary(), component="summary")
         self._warn_orphans()
-        return EXIT_OK
+        return EXIT_OK if manifest_written else EXIT_FAILURE
 
     def _warn_orphans(self) -> None:
         """The manifest is the record: unlisted .md files are leftovers of an
-        interrupted run (or of hand-keeping), and the user has to see that."""
+        interrupted run (or of hand-keeping), and the user has to see that.
+        The count comes from disk, not from memory - if the manifest rewrite
+        failed, the in-memory list knows articles the record does not."""
+        try:
+            self._index.load()
+        except IndexFormatError:
+            self._logger.warning("export/index.json is not readable - every article "
+                                 "file under export/ counts as an orphan")
         orphans = self._index.unindexed_markdown()
         if orphans:
             self._logger.warning(
@@ -190,8 +198,11 @@ class Application:
         index_width = max(len(str(index)) for index, _ in rows)
         source_width = max(len(entry.source) for _, entry in rows)
         for index, entry in rows:
-            self._logger.plain(f"{index:>{index_width}} {entry.published_utc_iso} "
-                               f"{entry.source:<{source_width}} {entry.title}")
+            if args.short:
+                self._logger.plain(f"{index:>{index_width}} {entry.title}")
+            else:
+                self._logger.plain(f"{index:>{index_width}} {entry.published_utc_iso} "
+                                   f"{entry.source:<{source_width}} {entry.title}")
         return EXIT_OK
 
     def _run_remove(self, args: RemoveArgs) -> int:
@@ -220,8 +231,14 @@ class Application:
         doomed_indices = {index for index, _ in doomed}
         self._index.set_entries([entry for index, entry in enumerate(entries)
                                  if index not in doomed_indices])
+        # Manifest first, files second: if the rewrite fails nothing is deleted
+        # and the next run sees exactly the old state. If a deletion fails, the
+        # leftover file becomes an orphan - visible and removable, never a
+        # phantom entry that suppresses re-scraping forever.
+        if not self._index.save():
+            self._logger.error("article files were kept - the index was not rewritten")
+            return EXIT_FAILURE
         failures = self._delete_files([self._index.path_for(entry) for _, entry in doomed])
-        self._index.save()
         self._logger.info(f"removed {len(doomed)} of {len(entries)} articles")
         return EXIT_FAILURE if failures else EXIT_OK
 
@@ -242,9 +259,14 @@ class Application:
                                + ", ".join(str(path) for path in missing))
             return EXIT_FAILURE
         for number, path in enumerate(paths):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as error:
+                self._logger.error(f"could not read {path}: {error}")
+                return EXIT_FAILURE
             if number:
                 self._logger.plain(self.GET_SEPARATOR)
-            self._logger.plain(path.read_text(encoding="utf-8").rstrip("\n"))
+            self._logger.plain(text.rstrip("\n"))
         return EXIT_OK
 
     def _slugs_for_ids(self, ids: tuple[str, ...]) -> set[str] | None:
