@@ -4,9 +4,9 @@ main.py holds no scraping logic of its own: it wires the components into the
 project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and chooses the log level for each failure.
 
-Usage:  python main.py [-d] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
+Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
         python main.py -h  lists the commands; scrape -h explains the selectors
-        -d switches on the per-article DEBUG lines, off by default
+        -v switches on the per-article DEBUG lines, off by default
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ class Application:
 
     def run(self, argv: list[str]) -> int:
         invocation = self._cli.parse(argv)
-        if invocation.debug:
+        if invocation.verbose:
             self._logger.enable_debug()
         selection = invocation.selection
 

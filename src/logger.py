@@ -4,8 +4,9 @@ Deliberately not built on the stdlib ``logging`` module: the application only
 needs five levels, a component prefix and coloured output, without handlers,
 formatters or a logger hierarchy.
 
-``debug`` is off by default and switches on for the whole application through
-``python main.py -d <command>``, so the per-article chatter stays out of the way.
+The ``debug`` level is off by default; ``-v``/``--verbose`` switches it on for the
+whole application (``python main.py -v <command>``), so the per-article chatter
+stays out of the way.
 """
 
 from __future__ import annotations

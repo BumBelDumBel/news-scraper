@@ -5,6 +5,8 @@ program stops (``SystemExit``, non-zero code) and that what it prints names the
 problem. The option handling itself is not re-implemented here.
 """
 
+import re
+
 import pytest
 
 from src.cli import Cli, Selection
@@ -57,18 +59,18 @@ class TestCommands:
     def test_the_command_is_part_of_the_result(self, cli):
         assert cli.parse(["scrape", "-a"]).command == "scrape"
 
-    def test_debug_is_off_unless_asked_for(self, cli):
-        assert cli.parse(["scrape", "-a"]).debug is False
+    def test_verbose_is_off_unless_asked_for(self, cli):
+        assert cli.parse(["scrape", "-a"]).verbose is False
 
-    @pytest.mark.parametrize("flag", ["-d", "--debug"])
-    def test_the_global_flag_switches_debug_on(self, cli, flag):
+    @pytest.mark.parametrize("flag", ["-v", "--verbose"])
+    def test_the_global_flag_switches_verbose_on(self, cli, flag):
         invocation = cli.parse([flag, "scrape", "-a"])
-        assert invocation.debug is True
+        assert invocation.verbose is True
         assert invocation.command == "scrape"
 
 
 class TestHelpPages:
-    @pytest.mark.parametrize("argv", [["-h"], ["scrape", "-h"], ["scrape", "--help"], ["-d", "-h"]])
+    @pytest.mark.parametrize("argv", [["-h"], ["scrape", "-h"], ["scrape", "--help"], ["-v", "-h"]])
     def test_help_works_at_both_levels(self, cli, argv):
         with pytest.raises(SystemExit) as caught:
             cli.parse(argv)
@@ -78,16 +80,17 @@ class TestHelpPages:
         with pytest.raises(SystemExit):
             cli.parse(["-h"])
         out = capsys.readouterr().out
+        # argparse lays the columns out itself, so match the words, not the spacing.
         assert "command" in out
-        assert "scrape     download the selected feeds" in out
-        assert "-d, --debug" in out
+        assert re.search(r"scrape\s+download the selected feeds", out)
+        assert "-v, --verbose" in out
         assert "-a, --all" not in out
 
     def test_the_command_help_lists_its_selectors(self, cli, capsys):
         with pytest.raises(SystemExit):
             cli.parse(["scrape", "-h"])
         out = capsys.readouterr().out
-        assert "-a, --all" in out
+        assert re.search(r"-a,\s+--all", out)
         assert "python main.py scrape -a" in out
 
 
@@ -97,11 +100,11 @@ class TestBadCalls:
     @pytest.mark.parametrize("argv", [
         [],                      # no command
         ["-a"],                  # a selector where a command belongs
-        ["-d"],                  # a global flag with no command
+        ["-v"],                  # a global flag with no command
         ["summarise", "-a"],     # unknown command
         ["scrape"],              # command without a filter
         ["scrape", "-x"],        # option the command does not have
-        ["scrape", "-d", "-a"],  # global option in the wrong place
+        ["scrape", "-v", "-a"],  # global option in the wrong place
         ["scrape", "-o", ""],    # filter flag with an empty value
     ])
     def test_the_program_stops_with_a_non_zero_code(self, cli, argv):

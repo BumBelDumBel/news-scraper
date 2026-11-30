@@ -22,7 +22,7 @@ python main.py scrape -l de -c tech         # German AND tech feeds
 python main.py scrape -c "politics local"   # politics OR local feeds
 python main.py -h                           # list the commands
 python main.py scrape -h                    # the scrape selectors
-python main.py -d scrape -a                 # add the per-article detail
+python main.py -v scrape -a                 # add the per-article detail
 ```
 
 `-o`, `-l` and `-c` combine with AND, the space separated values inside one flag
@@ -30,10 +30,10 @@ are OR'd, `-a` is the neutral element and a repeated flag replaces its previous
 value. A run that could not happen as asked - bad call, unreadable config, an
 unknown feed id, a feed without a scraper - says so and stops; per-article
 scraper failures, an unreachable feed and "no feed matches" only log a warning.
-`-d`/`--debug` is a global flag and goes before the command.
+`-v`/`--verbose` is a global flag and goes before the command.
 
 By default the console shows one line per feed plus the closing summary, and a
-warning or error whenever something went wrong. `-d` adds the DEBUG lines with
+warning or error whenever something went wrong. `-v` adds the DEBUG lines with
 the per-article detail: saved, already on disk, or skipped as a non-article page.
 
 ## Output

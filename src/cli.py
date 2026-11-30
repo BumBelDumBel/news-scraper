@@ -1,7 +1,7 @@
 """Command line parsing: turn argv into what the pipeline should do.
 
-The program dispatches on a command: ``python main.py [-d] <command> [options]``.
-The global ``-d`` goes before the command and each command carries its own
+The program dispatches on a command: ``python main.py [-v] <command> [options]``.
+The global ``-v`` goes before the command and each command carries its own
 options after it, so the two help pages differ: ``python main.py -h`` lists the
 commands, ``python main.py scrape -h`` explains the selectors.
 
@@ -52,13 +52,13 @@ class Selection:
 class Invocation:
     """One program call: which command, what it acts on, how loud it is.
 
-    ``debug`` deliberately stays out of ``Selection``: the selection describes
+    ``verbose`` deliberately stays out of ``Selection``: the selection describes
     feeds, the log level applies to the whole application.
     """
 
     command: str
     selection: Selection
-    debug: bool = False
+    verbose: bool = False
 
 
 def _split_values(raw: str) -> tuple[str, ...]:
@@ -90,7 +90,7 @@ one, so put all values of a filter into a single quoted string.
                    "'python main.py <command> -h' to see them.",
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
-        self._parser.add_argument("-d", "--debug", action="store_true",
+        self._parser.add_argument("-v", "--verbose", action="store_true",
                                   help="also log the per-article detail")
 
         subparsers = self._parser.add_subparsers(dest="command", metavar="command", required=True)
@@ -131,7 +131,7 @@ one, so put all values of a filter into a single quoted string.
         return Invocation(
             command=args.command,
             selection=self._builders[args.command](args),
-            debug=args.debug,
+            verbose=args.verbose,
         )
 
     def _scrape_selection(self, args: argparse.Namespace) -> Selection:

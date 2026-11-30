@@ -81,7 +81,7 @@ class TestHappyPath:
         first = Harness(harness.export_dir.parent)
         assert first.run(["scrape", "-o", "ts"]) == EXIT_OK
         again = Harness(first.export_dir.parent)
-        assert again.run(["-d", "scrape", "-o", "ts"]) == EXIT_OK
+        assert again.run(["-v", "scrape", "-o", "ts"]) == EXIT_OK
         assert FEED_URL in again.fetcher.requested
         assert ARTICLE_URL not in again.fetcher.requested
         assert "already on disk, not fetched: 2026-11-28 17-30 RXJzdGUgTWVs.md" in again.log
@@ -99,8 +99,8 @@ class TestLogLevels:
         assert "1 saved, 0 already existed, 0 non-article, 1 failed, 1 undated" in harness.log
         assert "[summary] 1 saved" in harness.log
 
-    def test_the_debug_flag_adds_the_per_article_lines(self, harness):
-        assert harness.run(["-d", "scrape", "-o", "ts"]) == EXIT_OK
+    def test_the_verbose_flag_adds_the_per_article_lines(self, harness):
+        assert harness.run(["-v", "scrape", "-o", "ts"]) == EXIT_OK
         assert "DEBUG" in harness.log
         assert "saved 2026-11-28 17-30 RXJzdGUgTWVs.md" in harness.log
 
