@@ -1,6 +1,8 @@
 """End-to-end pipeline through Application.run - offline via StubFetcher."""
 
 import json
+import re
+from datetime import UTC, datetime, timedelta
 from io import StringIO
 from itertools import count
 from pathlib import Path
@@ -13,6 +15,7 @@ from test.helpers import StubFetcher, fixture_bytes
 
 FEED_URL = "https://example.invalid/feed.xml"
 ARTICLE_URL = "https://example.invalid/article-1"
+ARTICLE2_URL = "https://example.invalid/article-old"
 BROKEN_URL = "https://example.invalid/article-broken"
 
 RSS = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -196,3 +199,154 @@ class TestFeedFailures:
         assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "feed not usable:" in runner.log
         assert "0 saved, 0 already in index, 0 non-article pages, 0 article failures" in runner.log
+
+
+# ---------------------------------------------------------- storage commands
+
+def stamp(hours_ago: float) -> str:
+    """An RFC-822 pubDate the given number of hours in the past."""
+    return (datetime.now(UTC) - timedelta(hours=hours_ago)).strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+
+RSS_BOTH = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Test</title>
+  <item><title>Frische Meldung</title><link>{ARTICLE_URL}</link>
+    <pubDate>{stamp(2)}</pubDate></item>
+  <item><title>Alte Meldung</title><link>{ARTICLE2_URL}</link>
+    <pubDate>{stamp(30)}</pubDate></item>
+</channel></rss>
+""".encode()
+
+PAGES_BOTH = {
+    FEED_URL: RSS_BOTH,
+    ARTICLE_URL: fixture_bytes("tagesschau_article_0.html"),
+    ARTICLE2_URL: fixture_bytes("tagesschau_article_2.html"),
+}
+
+
+def table_rows(log: str) -> list[str]:
+    """The plain output lines - table rows - without any log prefix."""
+    return [line for line in log.splitlines() if re.match(r"\s*\d+ \d{4}-", line)]
+
+
+class StorageHarness(Harness):
+    """A harness whose feed carries one fresh and one old article."""
+
+    def __init__(self, tmp_path: Path, **kwargs):
+        super().__init__(tmp_path, pages=PAGES_BOTH, **kwargs)
+
+
+@pytest.fixture
+def saved(tmp_path) -> StorageHarness:
+    runner = StorageHarness(tmp_path)
+    assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
+    return runner
+
+
+class TestList:
+    def test_the_table_shows_index_time_feed_and_title(self, saved):
+        assert saved.run(["list"]) == EXIT_OK
+        rows = table_rows(saved.log)
+        assert len(rows) == 2
+        assert rows[0].split()[0] == "0" and "Frische Meldung" in rows[0]
+        assert rows[1].split()[0] == "1" and "Alte Meldung" in rows[1]
+        assert "tagesschau" in rows[0]
+
+    def test_the_time_filter_keeps_only_young_articles(self, saved):
+        assert saved.run(["list", "-t", "4"]) == EXIT_OK
+        rows = table_rows(saved.log)
+        assert len(rows) == 1 and "Frische Meldung" in rows[0]
+
+    def test_the_feed_filter_takes_config_ids(self, saved):
+        assert saved.run(["list", "-o", "ts"]) == EXIT_OK
+        assert len(table_rows(saved.log)) == 2
+        assert saved.run(["list", "-o", "fm"]) == EXIT_OK
+        assert "no articles to list" in saved.log
+
+    def test_an_unknown_feed_id_fails_the_list(self, saved):
+        assert saved.run(["list", "-o", "es"]) == EXIT_FAILURE
+        assert "'es' is not a valid id" in saved.log
+
+    def test_filters_combine(self, saved):
+        assert saved.run(["list", "-t", "4", "-o", "ts"]) == EXIT_OK
+        rows = table_rows(saved.log)
+        assert len(rows) == 1 and "Frische Meldung" in rows[0]
+
+    def test_list_on_an_untouched_export_finds_nothing(self, tmp_path):
+        runner = StorageHarness(tmp_path)
+        assert runner.run(["list"]) == EXIT_OK
+        assert "no articles to list" in runner.log
+
+    def test_orphans_are_listed_by_their_path(self, saved):
+        stray = saved.export_dir / "tagesschau" / "alt.md"
+        stray.write_text("ohne index", encoding="utf-8")
+        assert saved.run(["list", "--orphans"]) == EXIT_OK
+        # Paths are printed relative to export/, with the OS separator.
+        assert Path("tagesschau", "alt.md") in [
+            Path(line) for line in saved.log.splitlines() if "alt.md" in line]
+        assert "uuid-1" not in saved.log
+
+    def test_no_orphans_says_so(self, saved):
+        assert saved.run(["list", "--orphans"]) == EXIT_OK
+        assert "no orphaned files under export/" in saved.log
+
+
+class TestRemove:
+    def test_the_time_filter_removes_only_old_articles_with_their_entries(self, saved):
+        assert saved.run(["remove", "-t", "4"]) == EXIT_OK
+        assert saved.files() == ["uuid-1.md"]
+        assert [entry["title"] for entry in saved.index()] == ["Frische Meldung"]
+        assert "removed 1 of 2 articles" in saved.log
+
+    def test_all_takes_everything_and_leaves_an_empty_index(self, saved):
+        assert saved.run(["remove", "--all"]) == EXIT_OK
+        assert saved.files() == []
+        assert saved.index() == []
+
+    def test_removing_nothing_says_so_and_touches_nothing(self, saved):
+        assert saved.run(["remove", "-t", "1000"]) == EXIT_OK
+        assert "nothing to remove" in saved.log
+        assert len(saved.files()) == 2
+        assert len(saved.index()) == 2
+
+    def test_orphan_files_are_deleted_and_the_index_stays(self, saved):
+        stray = saved.export_dir / "tagesschau" / "alt.md"
+        stray.write_text("ohne index", encoding="utf-8")
+        assert saved.run(["remove", "--orphans"]) == EXIT_OK
+        assert not stray.exists()
+        assert saved.files() == ["uuid-1.md", "uuid-2.md"]
+        assert len(saved.index()) == 2
+
+    def test_an_aged_article_whose_file_is_gone_still_loses_its_entry(self, saved):
+        (saved.export_dir / "tagesschau" / "uuid-2.md").unlink()
+        assert saved.run(["remove", "-t", "4"]) == EXIT_OK
+        assert [entry["title"] for entry in saved.index()] == ["Frische Meldung"]
+
+
+class TestGet:
+    def test_one_index_prints_the_markdown(self, saved):
+        assert saved.run(["get", "0"]) == EXIT_OK
+        assert "# Frische Meldung" in saved.log
+
+    def test_several_indexes_are_split_by_a_dashed_line(self, saved):
+        assert saved.run(["get", "0", "1"]) == EXIT_OK
+        assert "\n" + "-" * 60 + "\n" in saved.log
+        assert "# Frische Meldung" in saved.log and "# Alte Meldung" in saved.log
+
+    def test_an_index_outside_the_list_is_an_error(self, saved):
+        assert saved.run(["get", "5"]) == EXIT_FAILURE
+        assert "no article at index 5 - the index holds 2 articles" in saved.log
+
+    def test_an_entry_whose_file_is_missing_is_an_error(self, saved):
+        (saved.export_dir / "tagesschau" / "uuid-1.md").unlink()
+        assert saved.run(["get", "0"]) == EXIT_FAILURE
+        assert "article file not on disk" in saved.log
+
+    def test_get_without_an_index_stops_through_argparse(self, saved):
+        with pytest.raises(SystemExit) as caught:
+            saved.run(["get"])
+        assert caught.value.code != 0
+
+    def test_negative_indexes_are_not_wrapped(self, saved):
+        assert saved.run(["get", "-1"]) == EXIT_FAILURE
+        assert "no article at index -1" in saved.log
