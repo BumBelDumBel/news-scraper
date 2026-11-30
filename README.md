@@ -11,6 +11,7 @@ python main.py scrape -a                    # every feed in config.json
 python main.py scrape -o "ts ndr"           # only these feed ids
 python main.py scrape -l de -c tech         # German AND tech feeds
 python main.py list                         # table: index, published, feed, title
+python main.py list -s                      # just index and title
 python main.py list -t 8 -o "ts"            # only the last 8 hours of tagesschau
 python main.py remove -t 24                 # drop everything older than 24 hours
 python main.py get 0 3                      # print two articles, split by a dashed line

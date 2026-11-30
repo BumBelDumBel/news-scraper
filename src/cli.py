@@ -58,6 +58,7 @@ class ListArgs:
 
     hours: int | None = None
     ids: tuple[str, ...] = ()
+    short: bool = False
     orphans: bool = False
 
 
@@ -113,13 +114,14 @@ one, so put all values of a filter into a single quoted string.
     _LIST_EPILOG = """\
 examples:
   python main.py list                 every saved article
+  python main.py list -s              index and title only
   python main.py list -t 8            only those younger than eight hours
   python main.py list -t 12 -o "ts"   last twelve hours from Tagesschau only
   python main.py list --orphans       files under export/ missing from the index
 
-The table reads '<index> <pubDate> <source> <title>'; the index is the
-article's position in export/index.json. -o takes the feed ids from
-config.json. --orphans cannot be combined with -t or -o.
+The table reads '<index> <pubDate> <source> <title>' (with -s: '<index>
+<title>'); the index is the article's position in export/index.json. -o takes
+the feed ids from config.json. --orphans cannot be combined with -s, -t or -o.
 """
 
     _REMOVE_EPILOG = """\
@@ -183,6 +185,8 @@ The numbers are positions in export/index.json, as 'list' shows them.
                                        help="only articles published in the last HOURS hours")
         self._list_parser.add_argument("-o", "--only", metavar='"id id ..."',
                                        help="only articles from feeds with these ids")
+        self._list_parser.add_argument("-s", "--short", action="store_true",
+                                       help="print only '<index> <title>'")
         self._list_parser.add_argument("--orphans", action="store_true",
                                        help="list .md files that the index does not know instead")
 
@@ -253,11 +257,12 @@ The numbers are positions in export/index.json, as 'list' shows them.
         result = ListArgs(
             hours=args.hours,
             ids=_split_values(args.only) if args.only else (),
+            short=args.short,
             orphans=args.orphans,
         )
-        if result.orphans and (result.hours is not None or result.ids):
+        if result.orphans and (result.hours is not None or result.ids or result.short):
             self._list_parser.error(
-                "--orphans cannot be combined with -t/--hours or -o/--only")
+                "--orphans cannot be combined with -s/--short, -t/--hours or -o/--only")
         return result
 
     def _remove_args(self, args: argparse.Namespace) -> RemoveArgs:

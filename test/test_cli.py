@@ -72,6 +72,14 @@ class TestStorageArguments:
     def test_list_orphans_is_its_own_mode(self, cli):
         assert cli.parse(["list", "--orphans"]).args == ListArgs(orphans=True)
 
+    @pytest.mark.parametrize("flag", ["-s", "--short"])
+    def test_list_short_leaves_out_time_and_source(self, cli, flag):
+        assert cli.parse(["list", flag]).args == ListArgs(short=True)
+
+    def test_short_stacks_with_the_filters(self, cli):
+        assert cli.parse(["list", "-s", "-t", "4", "-o", "ts"]).args == ListArgs(
+            hours=4, ids=("ts",), short=True)
+
     def test_remove_by_age(self, cli):
         assert cli.parse(["remove", "-t", "24"]).args == RemoveArgs(hours=24)
 
@@ -163,6 +171,7 @@ class TestBadCalls:
         ["get", "-o", "ts"],                # get takes numbers, not filters
         ["list", "--orphans", "-t", "4"],    # --orphans is its own mode
         ["list", "--orphans", "-o", "ts"],   # ... against both filters
+        ["list", "--orphans", "-s"],         # ... and against the short flag
     ])
     def test_the_program_stops_with_a_non_zero_code(self, cli, argv):
         with pytest.raises(SystemExit) as caught:
