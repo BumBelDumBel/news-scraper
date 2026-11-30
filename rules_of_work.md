@@ -41,8 +41,11 @@ the two disagree, the repo file wins on technical facts and this file wins on pr
      `chore/`.
 
 (2b) Second, review the task. Check it for inconsistencies, unclear specifications,
-     contradictory requirements and so forth. Report to and ask your supervisor to clarify
-     anything. This process may be repeated an arbitrary number of times.
+     contradictory requirements and so forth, and against how the ecosystem around the
+     project normally does it — a flag name, a file layout, an API shape. Departing from
+     common practice is allowed, but say so before implementing: the supervisor expects to
+     be told when they are wrong or asking for something odd. Ask your supervisor to
+     clarify anything. This process may be repeated an arbitrary number of times.
 
 (2c) Only after neither you nor your supervisor has any findings left may you begin
      working. Once the supervisor says *proceed*, proceed: questions still open at that

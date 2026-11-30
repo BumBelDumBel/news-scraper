@@ -41,7 +41,7 @@ class ArticleSaver:
         """Write UTF-8. An existing file is skipped; failures are reported, not raised."""
         if self.exists(path):
             if self._logger is not None:
-                self._logger.info(f"file already exists, skipping: {path.name}")
+                self._logger.debug(f"file already exists, skipping: {path.name}")
             return False
         try:
             path.parent.mkdir(parents=True, exist_ok=True)

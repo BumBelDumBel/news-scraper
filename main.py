@@ -2,11 +2,11 @@
 
 main.py holds no scraping logic of its own: it wires the components into the
 project's pipeline - arguments, config, feed selection, pre-flight scraper
-check, per item skip/fetch, save - and maps each failure to the exit code and
-log level the pipeline prescribes.
+check, per item skip/fetch, save - and chooses the log level for each failure.
 
-Usage:  python main.py scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
+Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
         python main.py -h  lists the commands; scrape -h explains the selectors
+        -v switches on the per-article DEBUG lines, off by default
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.cli import Cli, UsageError
+from src.cli import Cli
 from src.fetcher import Fetcher
 from src.logger import Logger
 from src.rss_reader import (
@@ -34,7 +34,7 @@ CONFIG_PATH = REPO_ROOT / "config.json"
 EXPORT_DIR = REPO_ROOT / "export"
 
 EXIT_OK = 0
-EXIT_USAGE_ERROR = 1
+EXIT_FAILURE = 1
 
 
 @dataclass
@@ -69,22 +69,19 @@ class Application:
     # ------------------------------------------------------------------ public
 
     def run(self, argv: list[str]) -> int:
-        try:
-            selection = self._cli.parse(argv)
-        except UsageError as error:
-            self._logger.warning(str(error))
-            if error.help_text:
-                self._logger.plain(error.help_text)
-            return EXIT_USAGE_ERROR
+        invocation = self._cli.parse(argv)
+        if invocation.verbose:
+            self._logger.enable_debug()
+        selection = invocation.selection
 
         try:
             sources = self._reader.select(self._reader.read_config(self._config_path), selection)
         except ConfigError as error:
             self._logger.fatal(str(error))
-            return EXIT_USAGE_ERROR
+            return EXIT_FAILURE
         except UnknownIdError as error:
             self._logger.warning(str(error))
-            return EXIT_USAGE_ERROR
+            return EXIT_FAILURE
 
         if not sources:
             self._logger.warning(f"no feed matches {selection.describe()} - nothing to do")
@@ -92,7 +89,7 @@ class Application:
 
         scrapers = self._resolve_scrapers(sources)
         if scrapers is None:
-            return EXIT_USAGE_ERROR
+            return EXIT_FAILURE
 
         self._logger.info(
             f"running {selection.describe()} -> "
@@ -144,13 +141,13 @@ class Application:
             path = self._saver.path_for(item)
             if self._saver.exists(path):
                 # Known before fetching: saves the HTTP request, not just the write.
-                self._logger.info(f"already on disk, not fetched: {path.name}", component)
+                self._logger.debug(f"already on disk, not fetched: {path.name}", component)
                 skipped += 1
                 continue
             try:
                 markdown = scraper.scrape(item)
             except SkipItem as error:
-                self._logger.info(f"skipping: {error}", component)
+                self._logger.debug(f"skipping: {error}", component)
                 non_article += 1
                 continue
             except ScrapeError as error:
@@ -158,7 +155,7 @@ class Application:
                 failed += 1
                 continue
             if self._saver.save(path, markdown):
-                self._logger.info(f"saved {path.name} <- {item.link}", component)
+                self._logger.debug(f"saved {path.name} <- {item.link}", component)
                 saved += 1
             else:
                 failed += 1
