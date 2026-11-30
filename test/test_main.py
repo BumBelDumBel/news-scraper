@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from main import EXIT_OK, EXIT_USAGE_ERROR, Application
+from main import EXIT_FAILURE, EXIT_OK, Application
 from src.logger import Logger
 from test.helpers import StubFetcher, fixture_bytes
 
@@ -112,25 +112,25 @@ class TestLogLevels:
 
 class TestMissingScraper:
     def test_a_feed_without_a_scraper_stops_the_run_before_anything_is_fetched(self, harness):
-        assert harness.run(["scrape", "-a"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-a"]) == EXIT_FAILURE
         assert "no scraper for feed Fake Magazine (would need src/scrapers/fake_magazine.py)" in harness.log
         assert "implemented feeds: computerbase, ndr, tagesschau" in harness.log
         assert harness.fetcher.requested == []
         assert not harness.export_dir.exists()
 
     def test_the_error_survives_a_filter_that_only_pulls_in_the_broken_feed(self, harness):
-        assert harness.run(["scrape", "-l", "de", "-c", "tech"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-l", "de", "-c", "tech"]) == EXIT_FAILURE
         assert harness.fetcher.requested == []
 
 
 class TestSelectorErrors:
-    def test_no_arguments_shows_the_help_page(self, harness):
-        assert harness.run([]) == EXIT_USAGE_ERROR
-        assert "no command given" in harness.log
-        assert "usage: python main.py" in harness.log
+    def test_a_call_without_a_command_stops_through_argparse(self, harness):
+        with pytest.raises(SystemExit) as caught:
+            harness.run([])
+        assert caught.value.code != 0
 
     def test_an_unknown_id_aborts(self, harness):
-        assert harness.run(["scrape", "-o", "es"]) == EXIT_USAGE_ERROR
+        assert harness.run(["scrape", "-o", "es"]) == EXIT_FAILURE
         assert "'es' is not a valid id" in harness.log
 
     def test_filters_without_a_match_warn_and_exit_cleanly(self, harness):
@@ -141,7 +141,7 @@ class TestSelectorErrors:
     def test_a_broken_config_file_is_fatal(self, tmp_path):
         runner = Harness(tmp_path)
         runner.config_path.write_text("{not json", encoding="utf-8")
-        assert runner.run(["scrape", "-a"]) == EXIT_USAGE_ERROR
+        assert runner.run(["scrape", "-a"]) == EXIT_FAILURE
         assert "not valid JSON" in runner.log
 
 

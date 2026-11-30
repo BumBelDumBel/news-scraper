@@ -48,6 +48,10 @@ code; user-facing explanation belongs in `README.md`.
 - Per-article chatter is `DEBUG`, off by default; `-d` before the command enables it
   application-wide. Anomalies — undated item, scrape failure, unusable feed, rate-limit
   wait — stay `WARNING`/`ERROR`, so a quiet run is never a silent one.
+- argv is parsed by argparse and nothing else — command lookup, the global `-d`, both help
+  pages and the stop on a bad call are argparse's own, even where that costs control over
+  the exact wording. A bad call simply stops: an exit code only says "not ok", no meaning
+  is attached to which non-zero number it is.
 - Markdown rules live once in `src/html_to_markdown.py`: paragraphs plus h1-h3 as headings,
   h4 and deeper flattened, everything else (lists, tables, quotes, media, teasers, share
   and promo boxes, site islands) dropped.

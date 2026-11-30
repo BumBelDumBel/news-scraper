@@ -1,20 +1,18 @@
-"""Command line parsing: commands, global options, filters and the rejection cases."""
+"""Command line parsing: commands, the global flag, filters and the bad calls.
+
+A bad call is argparse's own business, so those tests only assert that the
+program stops (``SystemExit``, non-zero code) and that what it prints names the
+problem. The option handling itself is not re-implemented here.
+"""
 
 import pytest
 
-from src.cli import Cli, Invocation, Selection, UsageError
+from src.cli import Cli, Selection
 
 
 @pytest.fixture
 def cli() -> Cli:
     return Cli()
-
-
-def parse(argv: list[str]) -> tuple[Selection, bool]:
-    """The filter and the debug switch of one call."""
-    invocation = Cli().parse(argv)
-    assert isinstance(invocation, Invocation)
-    return invocation.selection, invocation.debug
 
 
 class TestSelections:
@@ -46,6 +44,11 @@ class TestSelections:
     def test_extra_whitespace_is_ignored(self, cli):
         assert cli.parse(["scrape", "-o", "  ts   ndr  "]).selection.ids == ("ts", "ndr")
 
+    def test_selection_describe_is_readable(self):
+        assert Selection(categories=("tech",)).describe() == "category=tech"
+        assert Selection(all_feeds=True).describe() == "all feeds"
+        assert Selection().describe() == "no filter"
+
 
 class TestCommands:
     def test_scrape_is_the_only_command_so_far(self, cli):
@@ -54,87 +57,66 @@ class TestCommands:
     def test_the_command_is_part_of_the_result(self, cli):
         assert cli.parse(["scrape", "-a"]).command == "scrape"
 
-    def test_no_arguments_asks_for_a_command_and_shows_the_command_help(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse([])
-        assert "no command given" in str(caught.value)
-        assert "usage: python main.py" in caught.value.help_text
-        assert "scrape" in caught.value.help_text
-        assert "-a, --all" not in caught.value.help_text
-
-    def test_a_bare_command_asks_for_a_filter_with_the_command_help(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["scrape"])
-        assert "no feed filter given" in str(caught.value)
-        assert "usage: python main.py scrape" in caught.value.help_text
-        assert "-a, --all" in caught.value.help_text
-
-    def test_the_old_call_form_is_rejected_with_the_new_one(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["-a"])
-        assert "python main.py scrape -a" in str(caught.value)
-        assert "usage: python main.py" in caught.value.help_text
-
-    def test_an_unknown_command_is_rejected_by_name(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["summarise", "-a"])
-        assert "unknown command 'summarise'" in str(caught.value)
-
-    def test_an_unknown_top_level_option_is_a_usage_error(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["-x"])
-        assert "no command given" in str(caught.value)
-
-    def test_help_pages_differ_per_level(self, cli):
-        assert "command" in cli.help_text()
-        assert "python main.py scrape -a" in cli.command_help_text("scrape")
-
-
-class TestDebugFlag:
     def test_debug_is_off_unless_asked_for(self, cli):
         assert cli.parse(["scrape", "-a"]).debug is False
 
-    @pytest.mark.parametrize("argv", [["-d", "scrape", "-a"], ["--debug", "scrape", "-a"]])
-    def test_the_global_flag_switches_debug_on(self, argv):
-        assert parse(argv)[1] is True
-
-    def test_the_flag_must_precede_the_command(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["scrape", "-d", "-a"])
-        assert "-d is a global option - it goes before the command: python main.py -d scrape ..." \
-            in str(caught.value)
-
-    def test_a_flag_without_a_command_still_asks_for_one(self, cli):
-        with pytest.raises(UsageError) as caught:
-            cli.parse(["-d"])
-        assert "no command given" in str(caught.value)
-
-    def test_the_global_flag_is_listed_in_the_top_level_help(self, cli):
-        assert "-d, --debug" in cli.help_text()
-
-    def test_help_after_a_global_flag_is_not_swallowed(self, cli):
-        with pytest.raises(SystemExit) as caught:
-            cli.parse(["-d", "-h"])
-        assert caught.value.code == 0
+    @pytest.mark.parametrize("flag", ["-d", "--debug"])
+    def test_the_global_flag_switches_debug_on(self, cli, flag):
+        invocation = cli.parse([flag, "scrape", "-a"])
+        assert invocation.debug is True
+        assert invocation.command == "scrape"
 
 
-class TestRejections:
-    def test_filter_flag_without_any_value_is_rejected(self, cli):
-        with pytest.raises(UsageError):
-            cli.parse(["scrape", "-o", ""])
-
-    def test_unknown_option_inside_a_command_is_an_argparse_error(self, cli):
-        with pytest.raises(SystemExit) as caught:
-            cli.parse(["scrape", "-x"])
-        assert caught.value.code == 2
-
-    @pytest.mark.parametrize("argv", [["-h"], ["scrape", "-h"], ["scrape", "--help"]])
-    def test_help_exits_cleanly_at_both_levels(self, cli, argv):
+class TestHelpPages:
+    @pytest.mark.parametrize("argv", [["-h"], ["scrape", "-h"], ["scrape", "--help"], ["-d", "-h"]])
+    def test_help_works_at_both_levels(self, cli, argv):
         with pytest.raises(SystemExit) as caught:
             cli.parse(argv)
         assert caught.value.code == 0
 
-    def test_selection_describe_is_readable(self):
-        assert Selection(categories=("tech",)).describe() == "category=tech"
-        assert Selection(all_feeds=True).describe() == "all feeds"
-        assert Selection().describe() == "no filter"
+    def test_the_top_level_help_lists_the_commands_and_the_global_flag(self, cli, capsys):
+        with pytest.raises(SystemExit):
+            cli.parse(["-h"])
+        out = capsys.readouterr().out
+        assert "command" in out
+        assert "scrape     download the selected feeds" in out
+        assert "-d, --debug" in out
+        assert "-a, --all" not in out
+
+    def test_the_command_help_lists_its_selectors(self, cli, capsys):
+        with pytest.raises(SystemExit):
+            cli.parse(["scrape", "-h"])
+        out = capsys.readouterr().out
+        assert "-a, --all" in out
+        assert "python main.py scrape -a" in out
+
+
+class TestBadCalls:
+    """Every call that cannot be acted on stops the program."""
+
+    @pytest.mark.parametrize("argv", [
+        [],                      # no command
+        ["-a"],                  # a selector where a command belongs
+        ["-d"],                  # a global flag with no command
+        ["summarise", "-a"],     # unknown command
+        ["scrape"],              # command without a filter
+        ["scrape", "-x"],        # option the command does not have
+        ["scrape", "-d", "-a"],  # global option in the wrong place
+        ["scrape", "-o", ""],    # filter flag with an empty value
+    ])
+    def test_the_program_stops_with_a_non_zero_code(self, cli, argv):
+        with pytest.raises(SystemExit) as caught:
+            cli.parse(argv)
+        assert caught.value.code != 0
+
+    def test_an_unknown_command_is_named_in_the_message(self, cli, capsys):
+        with pytest.raises(SystemExit):
+            cli.parse(["summarise", "-a"])
+        assert "summarise" in capsys.readouterr().err
+
+    def test_a_missing_filter_is_explained_with_the_command_options(self, cli, capsys):
+        with pytest.raises(SystemExit):
+            cli.parse(["scrape"])
+        error = capsys.readouterr().err
+        assert "no feed filter given" in error
+        assert "[-a]" in error
