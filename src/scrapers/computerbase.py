@@ -19,6 +19,10 @@ pages (``.../seite-2``, linked with ``rel="next"``), so the base class is told
 to follow those links: a benchmark test spans up to eight pages, most of which
 hold tables only - which the markdown rules drop anyway - plus their headings
 and lead paragraphs.
+
+A burst of around fifty requests in a row is answered with HTTP 429; the fetcher
+waits out the site's own ``Retry-After`` before its single retry (see
+``src/fetcher.py``), which turns a throttled run into zero failures.
 """
 
 from __future__ import annotations

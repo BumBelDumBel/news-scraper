@@ -12,5 +12,5 @@ __pycache__/
 # PyCharm / IntelliJ per-project settings
 .idea/
 
-# task working notes (rules_of_work.md 1c)
+# task working notes
 tasks/
