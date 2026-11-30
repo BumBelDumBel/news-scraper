@@ -7,9 +7,10 @@ commands, ``python main.py scrape -h`` explains the selectors.
 
 argparse reads argv - the command lookup, the help pages and the stop on a bad
 call are all its own. This module only says which options exist and what a
-parsed command means for the pipeline. Matching the feed selectors against the
-configured feeds is the rss_reader's job, which is why an unknown ``-o`` id is
-reported there and not here.
+parsed command means for the pipeline: a ``Selection`` for scrape, ``ListArgs``,
+``RemoveArgs`` or ``GetArgs`` for the storage commands. Matching feed ids
+against the configured feeds is the rss_reader's job, which is why an unknown
+``-o`` id is reported there and not here.
 """
 
 from __future__ import annotations
@@ -18,9 +19,12 @@ import argparse
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-_SELECTORS = ("-a/--all", "-o/--only", "-l/--language", "-c/--category")
+SCRAPE = "scrape"
+LIST = "list"
+REMOVE = "remove"
+GET = "get"
 
-_SCRAPE = "scrape"
+_SELECTORS = ("-a/--all", "-o/--only", "-l/--language", "-c/--category")
 
 
 @dataclass(frozen=True)
@@ -49,15 +53,41 @@ class Selection:
 
 
 @dataclass(frozen=True)
+class ListArgs:
+    """What to show: young ones, one feed's, the orphans, or everything."""
+
+    hours: int | None = None
+    ids: tuple[str, ...] = ()
+    short: bool = False
+    orphans: bool = False
+
+
+@dataclass(frozen=True)
+class RemoveArgs:
+    """What to delete: one of -t, --all, --orphans - argparse enforces exactly one."""
+
+    hours: int | None = None
+    everything: bool = False
+    orphans: bool = False
+
+
+@dataclass(frozen=True)
+class GetArgs:
+    """Which articles to print, by their position in the index list."""
+
+    indexes: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
 class Invocation:
     """One program call: which command, what it acts on, how loud it is.
 
-    ``verbose`` deliberately stays out of ``Selection``: the selection describes
-    feeds, the log level applies to the whole application.
+    ``verbose`` deliberately stays out of the per-command arguments: the log
+    level applies to the whole application, the arguments only to one command.
     """
 
     command: str
-    selection: Selection
+    args: Selection | ListArgs | RemoveArgs | GetArgs
     verbose: bool = False
 
 
@@ -81,11 +111,43 @@ flag are OR'd. -a selects all feeds and is therefore the neutral element:
 one, so put all values of a filter into a single quoted string.
 """
 
+    _LIST_EPILOG = """\
+examples:
+  python main.py list                 every saved article
+  python main.py list -s              index and title only
+  python main.py list -t 8            only those younger than eight hours
+  python main.py list -t 12 -o "ts"   last twelve hours from Tagesschau only
+  python main.py list --orphans       files under export/ missing from the index
+
+The table reads '<index> <pubDate> <source> <title>' (with -s: '<index>
+<title>'); the index is the article's position in export/index.json. -o takes
+the feed ids from config.json. --orphans cannot be combined with -s, -t or -o.
+"""
+
+    _REMOVE_EPILOG = """\
+examples:
+  python main.py remove -t 24         every article older than 24 hours
+  python main.py remove --all         the whole export
+  python main.py remove --orphans     files that index.json does not know
+
+-t, --all and --orphans are exclusive and one of them is required. An article
+file and its index entry are always removed together.
+"""
+
+    _GET_EPILOG = """\
+examples:
+  python main.py get 0                the first article
+  python main.py get 3 7              two articles, split by a dashed line
+
+The numbers are positions in export/index.json, as 'list' shows them.
+"""
+
     def __init__(self) -> None:
         self._parser = argparse.ArgumentParser(
             prog="python main.py",
-            description="Scrape the RSS feeds from config.json and save every "
-                        "article as a markdown file under export/<feed>/.",
+            description="Scrape the RSS feeds from config.json, save every article "
+                        "as a uuid-named markdown file under export/<feed>/ and keep "
+                        "the manifest in export/index.json.",
             epilog="Every command has its own options; run "
                    "'python main.py <command> -h' to see them.",
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -96,7 +158,7 @@ one, so put all values of a filter into a single quoted string.
         subparsers = self._parser.add_subparsers(dest="command", metavar="command", required=True)
         # A new command adds its subparser here and one entry in _builders below.
         self._scrape_parser = subparsers.add_parser(
-            _SCRAPE,
+            SCRAPE,
             help="download the selected feeds and save their articles",
             description="Download the feeds selected from config.json and save every "
                         "article as a markdown file under export/<feed>/.",
@@ -112,9 +174,54 @@ one, so put all values of a filter into a single quoted string.
         self._scrape_parser.add_argument("-c", "--category", metavar='"category ..."',
                                          help="only feeds carrying one of these categories")
 
+        self._list_parser = subparsers.add_parser(
+            LIST,
+            help="list the saved articles as a table",
+            description="Show the articles recorded in export/index.json.",
+            epilog=self._LIST_EPILOG,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        self._list_parser.add_argument("-t", "--hours", type=int, metavar="HOURS",
+                                       help="only articles published in the last HOURS hours")
+        self._list_parser.add_argument("-o", "--only", metavar='"id id ..."',
+                                       help="only articles from feeds with these ids")
+        self._list_parser.add_argument("-s", "--short", action="store_true",
+                                       help="print only '<index> <title>'")
+        self._list_parser.add_argument("--orphans", action="store_true",
+                                       help="list .md files that the index does not know instead")
+
+        self._remove_parser = subparsers.add_parser(
+            REMOVE,
+            help="delete saved articles and their index entries",
+            description="Delete article files together with their entries in "
+                        "export/index.json.",
+            epilog=self._REMOVE_EPILOG,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        delete_whom = self._remove_parser.add_mutually_exclusive_group(required=True)
+        delete_whom.add_argument("-t", "--hours", type=int, metavar="HOURS",
+                                 help="remove articles published before HOURS hours ago")
+        delete_whom.add_argument("-a", "--all", action="store_true",
+                                 help="remove every saved article")
+        delete_whom.add_argument("--orphans", action="store_true",
+                                 help="remove .md files that the index does not know")
+
+        self._get_parser = subparsers.add_parser(
+            GET,
+            help="print article files to the console",
+            description="Print the markdown of the given articles, in index order.",
+            epilog=self._GET_EPILOG,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        self._get_parser.add_argument("index", nargs="+", type=int, metavar="INDEX",
+                                      help="which articles to print, by their index")
+
         #: command -> how its parsed namespace becomes the pipeline's input
-        self._builders: dict[str, Callable[[argparse.Namespace], Selection]] = {
-            _SCRAPE: self._scrape_selection,
+        self._builders: dict[str, Callable[..., Selection | ListArgs | RemoveArgs | GetArgs]] = {
+            SCRAPE: self._scrape_selection,
+            LIST: self._list_args,
+            REMOVE: self._remove_args,
+            GET: self._get_args,
         }
 
     @property
@@ -122,15 +229,16 @@ one, so put all values of a filter into a single quoted string.
         return tuple(self._builders)
 
     def parse(self, argv: list[str]) -> Invocation:
-        """Parse argv into the command, its filter and the log level.
+        """Parse argv into the command, its arguments and the log level.
 
         A call argparse rejects - no command, an unknown command, an option that
-        does not belong to the command - ends the program through argparse itself.
+        does not belong to the command, a positional left out - ends the program
+        through argparse itself.
         """
         args = self._parser.parse_args(argv)
         return Invocation(
             command=args.command,
-            selection=self._builders[args.command](args),
+            args=self._builders[args.command](args),
             verbose=args.verbose,
         )
 
@@ -144,3 +252,22 @@ one, so put all values of a filter into a single quoted string.
             languages=_split_values(args.language) if args.language else (),
             categories=_split_values(args.category) if args.category else (),
         )
+
+    def _list_args(self, args: argparse.Namespace) -> ListArgs:
+        result = ListArgs(
+            hours=args.hours,
+            ids=_split_values(args.only) if args.only else (),
+            short=args.short,
+            orphans=args.orphans,
+        )
+        if result.orphans and (result.hours is not None or result.ids or result.short):
+            self._list_parser.error(
+                "--orphans cannot be combined with -s/--short, -t/--hours or -o/--only")
+        return result
+
+    def _remove_args(self, args: argparse.Namespace) -> RemoveArgs:
+        # The group is required and exclusive, so exactly one option is set.
+        return RemoveArgs(hours=args.hours, everything=args.all, orphans=args.orphans)
+
+    def _get_args(self, args: argparse.Namespace) -> GetArgs:
+        return GetArgs(indexes=tuple(args.index))

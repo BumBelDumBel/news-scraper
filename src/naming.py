@@ -1,29 +1,17 @@
-"""Naming rules: how a feed becomes a folder and how an article becomes a file name.
+"""Naming rule: how a feed name becomes a folder and a scraper module name.
 
 Kept in one module because the same slug is needed by the config reader (feed
-identity), by the scraper registry (module lookup) and by the saver (folder).
+identity), by the scraper registry (module lookup), by the saver (folder) and
+by the index (source field).
 
-Publish dates keep the UTC offset the feed states; nothing is converted to local
-or UTC time, so the file name shows the wall clock of the newsroom.
-
-``ARTICLE_ID_LENGTH = 12`` encodes only the first 9 bytes of the title, so two
-same-minute items sharing a title prefix collide on one file name. That defect is
-known and deliberately unfixed.
+Article file names are no longer derived from anything: they are uuid4s, and
+export/index.json records what each one is.
 """
 
 from __future__ import annotations
 
-import base64
 import re
 import unicodedata
-from datetime import datetime
-
-#: Characters that are unsafe in a base64-derived id: '/' would split the path,
-#: '+' and '=' are replaced so the id also stays free of underscores and hyphens.
-_UNSAFE_BASE64 = str.maketrans({"+": "0", "/": "0", "=": "0"})
-
-ARTICLE_ID_LENGTH = 12
-FILE_NAME_FORMAT = "%Y-%m-%d %H-%M"  # ':' is reserved on Windows, so hh-mm
 
 
 def slug(name: str) -> str:
@@ -43,16 +31,5 @@ def slug(name: str) -> str:
 
 
 def normalised_title(title: str | None) -> str:
-    """Trim and collapse inner whitespace, so a re-run yields the same id."""
+    """Trim and collapse inner whitespace, as the markdown heading wants it."""
     return re.sub(r"\s+", " ", title or "").strip()
-
-
-def article_id(title: str) -> str:
-    """First 12 characters of the base64 of the title, made file-name safe."""
-    encoded = base64.b64encode(normalised_title(title).encode("utf-8")).decode("ascii")
-    return encoded.translate(_UNSAFE_BASE64)[:ARTICLE_ID_LENGTH]
-
-
-def file_stem(published: datetime, title: str) -> str:
-    """'YYYY-MM-DD hh-mm <article-id>' in the publish date's own timezone."""
-    return f"{published.strftime(FILE_NAME_FORMAT)} {article_id(title)}"

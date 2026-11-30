@@ -1,7 +1,8 @@
 # News Scraper
 
 Scrapes the RSS feeds listed in `config.json`, saving every article as one UTF-8 markdown file under
-`export/<feed>/`. Python only; `uv sync` sets up the environment.
+`export/<feed>/` and keeping the manifest of all of them in `export/index.json`. Python only; `uv sync`
+sets up the environment.
 
 ## Run
 
@@ -9,16 +10,21 @@ Scrapes the RSS feeds listed in `config.json`, saving every article as one UTF-8
 python main.py scrape -a                    # every feed in config.json
 python main.py scrape -o "ts ndr"           # only these feed ids
 python main.py scrape -l de -c tech         # German AND tech feeds
+python main.py list                         # table: index, published, feed, title
+python main.py list -s                      # just index and title
+python main.py list -t 8 -o "ts"            # only the last 8 hours of tagesschau
+python main.py remove -t 24                 # drop everything older than 24 hours
+python main.py get 0 3                      # print two articles, split by a dashed line
 python main.py -v scrape -a                 # plus the per-article detail
 python main.py -h                           # the selectors, then the commands
 ```
 
 `-o`, `-l` and `-c` combine with AND, space separated values inside one flag are OR'd, `-a` is the neutral
-element and a repeated flag replaces its previous value. `-v`/`--verbose` is global and goes before the
-command. A run that could not happen as asked — bad call, unreadable config, unknown feed id, feed without a
-scraper — says so and stops; a scraper failure on one article, an unreachable feed or "no feed matches" only
-logs a warning. Without `-v` the console shows one line per feed plus the closing summary, and warnings or
-errors whenever something went wrong.
+element and a repeated flag replaces its previous value. `-t` takes hours. `-v`/`--verbose` is global and
+goes before the command. A run that could not happen as asked — bad call, unreadable config, unknown feed
+id, feed without a scraper — says so and stops; a scraper failure on one article, an unreachable feed or
+"no feed matches" only logs a warning. Without `-v` the console shows one line per feed plus the closing
+summary, and warnings or errors whenever something went wrong.
 
 ## Checks and tests
 
@@ -31,17 +37,22 @@ The suite is offline: it runs on the saved feeds and article pages in `test/fixt
 network. Refresh them with `uv run python tools/make_fixtures.py [--only <slug>]`; live scraping of your own
 is verification, one run per feed, never a loop.
 
-## Output
+## Storage
 
 ```
-export/tagesschau/2026-11-28 17-30 VGFnZXNzY2hh.md
+export/tagesschau/e06d28a0-6200-4513-9ff9-e5442d57c58c.md
+export/index.json
 ```
 
-`YYYY-MM-DD hh-mm` is the publish date **in the feed's own timezone** (`:` is illegal in Windows file names,
-hence the dash). The id is the first 12 characters of the UTF-8 title base64 encoded with every `+`, `/` and
-`=` replaced by `0`. Each file starts with `# <RSS item title>`, then the article body: paragraphs and
-headings h1-h3, h4 and deeper flattened to text, everything else dropped. An existing file is never
-re-fetched or overwritten, so a repeat run issues almost no HTTP requests.
+Article files are named by uuid4 and carry no metadata. The metadata is in `index.json`: a JSON array of
+`{"title", "source", "link", "file", "pubDate"}` where `source` is the feed slug, `file` the uuid without
+extension (the article sits at `export/<source>/<file>.md`), and `pubDate` ISO-8601 **UTC**. An article's
+index is its position in that list — what `list`, `get` and `remove` show and take. Dedup is the `link`: a
+link already in the manifest is never fetched again, and the manifest is rewritten once per scrape run,
+after all feeds. A `.md` file the manifest does not know is an orphan: every run counts them in a warning,
+and `list --orphans` / `remove --orphans` show and delete them. Each file starts with `# <RSS item title>`,
+then the article body: paragraphs and headings h1-h3, h4 and deeper flattened to text, everything else
+dropped.
 
 ## Adding a site
 

@@ -4,23 +4,36 @@ main.py holds no scraping logic of its own: it wires the components into the
 project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and chooses the log level for each failure.
 
-The target file name is computed from the feed metadata before any request: an
-existing file means the article is never fetched at all. That skip is the design,
-not an optimisation.
+export/index.json is the record: an article whose link is in the manifest is
+never fetched again, and the manifest is rewritten once per run, after every
+feed has been processed. A .md file under export/ that the manifest does not
+list is an orphan and gets counted in a closing warning.
 
 Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
-        python main.py -h  lists the commands; scrape -h explains the selectors
+        python main.py list [-t 8] [-o "ts"] | list --orphans
+        python main.py remove -t 24 | remove --all | remove --orphans
+        python main.py get 0 3
+        python main.py -h  lists the commands; <command> -h explains the options
         -v switches on the per-article DEBUG lines, off by default
 """
 
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from src.cli import Cli
+from src.cli import (
+    Cli,
+    GetArgs,
+    ListArgs,
+    RemoveArgs,
+    Selection,
+)
 from src.fetcher import Fetcher
+from src.index import ArticleIndex, IndexFormatError
 from src.logger import Logger
 from src.rss_reader import (
     ConfigError,
@@ -46,14 +59,14 @@ class RunStats:
     """Counters for the closing summary line."""
 
     saved: int = 0
-    already_there: int = 0
+    already_known: int = 0
     undated: int = 0
     non_articles: int = 0
     article_failures: int = 0
     feed_failures: int = 0
 
     def summary(self) -> str:
-        return (f"{self.saved} saved, {self.already_there} already existed, "
+        return (f"{self.saved} saved, {self.already_known} already in index, "
                 f"{self.non_articles} non-article pages, {self.article_failures} article "
                 f"failures, {self.undated} undated items, {self.feed_failures} feed failures")
 
@@ -62,13 +75,16 @@ class Application:
     """The pipeline; every collaborator is injectable so tests run offline."""
 
     def __init__(self, logger: Logger | None = None, config_path: Path = CONFIG_PATH,
-                 export_dir: Path = EXPORT_DIR, fetcher: Fetcher | None = None) -> None:
+                 export_dir: Path = EXPORT_DIR, fetcher: Fetcher | None = None,
+                 id_factory: Callable[[], str] | None = None) -> None:
         self._logger = logger if logger is not None else Logger()
         self._config_path = Path(config_path)
         self._cli = Cli()
         self._fetcher = fetcher if fetcher is not None else Fetcher(logger=self._logger)
         self._reader = RssReader(self._fetcher, self._logger)
-        self._saver = ArticleSaver(Path(export_dir), self._logger)
+        saver_args = {} if id_factory is None else {"id_factory": id_factory}
+        self._saver = ArticleSaver(Path(export_dir), self._logger, **saver_args)
+        self._index = ArticleIndex(Path(export_dir), self._logger)
 
     # ------------------------------------------------------------------ public
 
@@ -76,8 +92,30 @@ class Application:
         invocation = self._cli.parse(argv)
         if invocation.verbose:
             self._logger.enable_debug()
-        selection = invocation.selection
+        # The cli maps every command to its own argument type, so the type is
+        # the dispatch: scrape carries a Selection, storage a ListArgs,
+        # RemoveArgs or GetArgs.
+        args = invocation.args
+        if isinstance(args, Selection):
+            return self._run_scrape(args)
+        if isinstance(args, ListArgs):
+            return self._run_list(args)
+        if isinstance(args, RemoveArgs):
+            return self._run_remove(args)
+        return self._run_get(args)
 
+    # --------------------------------------------------------------- internals
+
+    def _load_index(self) -> bool:
+        """Read the manifest; False means the command must abort."""
+        try:
+            self._index.load()
+        except IndexFormatError as error:
+            self._logger.fatal(str(error))
+            return False
+        return True
+
+    def _run_scrape(self, selection: Selection) -> int:
         try:
             sources = self._reader.select(self._reader.read_config(self._config_path), selection)
         except ConfigError as error:
@@ -91,6 +129,9 @@ class Application:
             self._logger.warning(f"no feed matches {selection.describe()} - nothing to do")
             return EXIT_OK
 
+        if not self._load_index():
+            return EXIT_FAILURE
+
         scrapers = self._resolve_scrapers(sources)
         if scrapers is None:
             return EXIT_FAILURE
@@ -100,12 +141,157 @@ class Application:
             + ", ".join(f"{source.name} ({source.id})" for source in sources))
 
         stats = RunStats()
+        known_links = self._index.links
         for source in sources:
-            self._run_feed(source, scrapers[source.slug], stats)
+            self._run_feed(source, scrapers[source.slug], stats, known_links)
+        manifest_written = True
+        if stats.saved:
+            manifest_written = self._index.save()
         self._logger.info(stats.summary(), component="summary")
+        self._warn_orphans()
+        return EXIT_OK if manifest_written else EXIT_FAILURE
+
+    def _warn_orphans(self) -> None:
+        """The manifest is the record: unlisted .md files are leftovers of an
+        interrupted run (or of hand-keeping), and the user has to see that.
+        The count comes from disk, not from memory - if the manifest rewrite
+        failed, the in-memory list knows articles the record does not."""
+        try:
+            self._index.load()
+        except IndexFormatError:
+            self._logger.warning("export/index.json is not readable - every article "
+                                 "file under export/ counts as an orphan")
+        orphans = self._index.unindexed_markdown()
+        if orphans:
+            self._logger.warning(
+                f"{len(orphans)} orphaned article files under export/ - "
+                f"'list --orphans' shows them")
+
+    # ------------------------------------------------------ storage: list/remove/get
+
+    GET_SEPARATOR = "-" * 60
+
+    def _run_list(self, args: ListArgs) -> int:
+        if not self._load_index():
+            return EXIT_FAILURE
+        if args.orphans:
+            orphans = self._index.unindexed_markdown()
+            if not orphans:
+                self._logger.info("no orphaned files under export/")
+            for path in orphans:
+                self._logger.plain(str(path.relative_to(self._index.root)))
+            return EXIT_OK
+
+        rows = list(enumerate(self._index.entries))
+        if args.ids:
+            slugs = self._slugs_for_ids(args.ids)
+            if slugs is None:
+                return EXIT_FAILURE
+            rows = [(index, entry) for index, entry in rows if entry.source in slugs]
+        if args.hours is not None:
+            cutoff = datetime.now(UTC) - timedelta(hours=args.hours)
+            rows = [(index, entry) for index, entry in rows if entry.published >= cutoff]
+        if not rows:
+            self._logger.info("no articles to list")
+            return EXIT_OK
+
+        index_width = max(len(str(index)) for index, _ in rows)
+        source_width = max(len(entry.source) for _, entry in rows)
+        for index, entry in rows:
+            if args.short:
+                self._logger.plain(f"{index:>{index_width}} {entry.title}")
+            else:
+                self._logger.plain(f"{index:>{index_width}} {entry.published_utc_iso} "
+                                   f"{entry.source:<{source_width}} {entry.title}")
         return EXIT_OK
 
-    # --------------------------------------------------------------- internals
+    def _run_remove(self, args: RemoveArgs) -> int:
+        if not self._load_index():
+            return EXIT_FAILURE
+        if args.orphans:
+            orphans = self._index.unindexed_markdown()
+            failures = self._delete_files(orphans)
+            self._logger.info(f"removed {len(orphans) - failures} of "
+                              f"{len(orphans)} orphan files")
+            return EXIT_FAILURE if failures else EXIT_OK
+
+        entries = self._index.entries
+        if args.everything:
+            doomed = list(enumerate(entries))
+        elif args.hours is not None:
+            cutoff = datetime.now(UTC) - timedelta(hours=args.hours)
+            doomed = [(index, entry) for index, entry in enumerate(entries)
+                      if entry.published < cutoff]
+        else:  # unreachable: the parser requires exactly one of the three
+            doomed = []
+        if not doomed:
+            self._logger.info("nothing to remove")
+            return EXIT_OK
+
+        doomed_indices = {index for index, _ in doomed}
+        self._index.set_entries([entry for index, entry in enumerate(entries)
+                                 if index not in doomed_indices])
+        # Manifest first, files second: if the rewrite fails nothing is deleted
+        # and the next run sees exactly the old state. If a deletion fails, the
+        # leftover file becomes an orphan - visible and removable, never a
+        # phantom entry that suppresses re-scraping forever.
+        if not self._index.save():
+            self._logger.error("article files were kept - the index was not rewritten")
+            return EXIT_FAILURE
+        failures = self._delete_files([self._index.path_for(entry) for _, entry in doomed])
+        self._logger.info(f"removed {len(doomed)} of {len(entries)} articles")
+        return EXIT_FAILURE if failures else EXIT_OK
+
+    def _run_get(self, args: GetArgs) -> int:
+        if not self._load_index():
+            return EXIT_FAILURE
+        entries = self._index.entries
+        invalid = [index for index in args.indexes if not 0 <= index < len(entries)]
+        if invalid:
+            self._logger.error(
+                "no article at index " + ", ".join(str(index) for index in invalid)
+                + f" - the index holds {len(entries)} articles")
+            return EXIT_FAILURE
+        paths = [self._index.path_for(entries[index]) for index in args.indexes]
+        missing = [path for path in paths if not path.is_file()]
+        if missing:
+            self._logger.error("article file not on disk: "
+                               + ", ".join(str(path) for path in missing))
+            return EXIT_FAILURE
+        for number, path in enumerate(paths):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as error:
+                self._logger.error(f"could not read {path}: {error}")
+                return EXIT_FAILURE
+            if number:
+                self._logger.plain(self.GET_SEPARATOR)
+            self._logger.plain(text.rstrip("\n"))
+        return EXIT_OK
+
+    def _slugs_for_ids(self, ids: tuple[str, ...]) -> set[str] | None:
+        """Feed ids are config's closed vocabulary: unknown ids abort, as in scrape."""
+        try:
+            sources = self._reader.select(self._reader.read_config(self._config_path),
+                                          Selection(ids=ids))
+        except ConfigError as error:
+            self._logger.fatal(str(error))
+            return None
+        except UnknownIdError as error:
+            self._logger.warning(str(error))
+            return None
+        return {source.slug for source in sources}
+
+    def _delete_files(self, paths: list[Path]) -> int:
+        """Delete every path; missing files are fine, errors are logged. Returns failures."""
+        failures = 0
+        for path in paths:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as error:
+                self._logger.error(f"could not delete {path}: {error}")
+                failures += 1
+        return failures
 
     def _resolve_scrapers(
             self, sources: list[FeedSource]) -> dict[str, type[ArticleScraper]] | None:
@@ -126,7 +312,7 @@ class Application:
         return resolved
 
     def _run_feed(self, source: FeedSource, implementation: type[ArticleScraper],
-                  stats: RunStats) -> None:
+                  stats: RunStats, known_links: set[str]) -> None:
         component = source.name
         try:
             feed = self._reader.load_feed(source)
@@ -136,17 +322,17 @@ class Application:
             return
 
         scraper = implementation(self._fetcher)
-        saved = skipped = failed = undated = non_article = 0
+        saved = known = failed = undated = non_article = 0
         for item in feed.items:
             if item.published is None:
                 self._logger.warning(f"no publish date, skipping: {item.title!r}", component)
                 undated += 1
                 continue
-            path = self._saver.path_for(item)
-            if self._saver.exists(path):
+            if item.link in known_links:
                 # Known before fetching: saves the HTTP request, not just the write.
-                self._logger.debug(f"already on disk, not fetched: {path.name}", component)
-                skipped += 1
+                self._logger.debug(f"link already in the index, not fetched: {item.link}",
+                                   component)
+                known += 1
                 continue
             try:
                 markdown = scraper.scrape(item)
@@ -158,19 +344,22 @@ class Application:
                 self._logger.warning(f"could not scrape: {error}", component)
                 failed += 1
                 continue
+            path = self._saver.path_for(item)
             if self._saver.save(path, markdown):
+                self._index.add(item, path.stem)
+                known_links.add(item.link)
                 self._logger.debug(f"saved {path.name} <- {item.link}", component)
                 saved += 1
             else:
                 failed += 1
 
         stats.saved += saved
-        stats.already_there += skipped
+        stats.already_known += known
         stats.article_failures += failed
         stats.undated += undated
         stats.non_articles += non_article
         self._logger.info(
-            f"{len(feed.items)} items: {saved} saved, {skipped} already existed, "
+            f"{len(feed.items)} items: {saved} saved, {known} already in index, "
             f"{non_article} non-article, {failed} failed, {undated} undated", component)
 
 
