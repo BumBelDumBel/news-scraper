@@ -1,4 +1,11 @@
-"""One place for HTTP: timeout, retry and headers, shared by feeds and articles."""
+"""One place for HTTP: timeout, retry and headers, shared by feeds and articles.
+
+One request is given ``DEFAULT_TIMEOUT_SECONDS`` and a single retry. Statuses in
+``RATE_LIMIT_STATUSES`` mean "slow down": the wait named by ``Retry-After`` is
+honoured, capped at ``MAX_RETRY_WAIT_SECONDS`` so a run still finishes. Hosts
+that reject a browser ``User-Agent`` are served their own from
+``PER_HOST_USER_AGENT`` instead.
+"""
 
 from __future__ import annotations
 

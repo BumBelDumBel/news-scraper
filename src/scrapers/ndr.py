@@ -7,6 +7,13 @@ Layout, verified against live pages: the article lives in
 chrome: the "Mehr Nachrichten" teaser list (``.contentbox.list``), the
 "Dieses Thema im Programm" box (``.relatedbroadcast``), the keyword box
 (``.tagbox``), the WhatsApp promo, share box and the Stand/date line.
+
+Roughly half of the feed items are video, audio or gallery pages rather than
+articles; they are reported as non-articles, and because a skipped item leaves
+nothing on disk, those pages are fetched again on every run. NDR also publishes
+promo *articles* - "NDR Niedersachsen auf WhatsApp: Abonniere die News aus
+deiner Region" - whose whole body is promo copy; those are real articles and are
+saved as they come.
 """
 
 from __future__ import annotations

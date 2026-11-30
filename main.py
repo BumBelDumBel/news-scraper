@@ -4,6 +4,10 @@ main.py holds no scraping logic of its own: it wires the components into the
 project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and chooses the log level for each failure.
 
+The target file name is computed from the feed metadata before any request: an
+existing file means the article is never fetched at all. That skip is the design,
+not an optimisation.
+
 Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
         python main.py -h  lists the commands; scrape -h explains the selectors
         -v switches on the per-article DEBUG lines, off by default

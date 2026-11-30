@@ -2,6 +2,13 @@
 
 Kept in one module because the same slug is needed by the config reader (feed
 identity), by the scraper registry (module lookup) and by the saver (folder).
+
+Publish dates keep the UTC offset the feed states; nothing is converted to local
+or UTC time, so the file name shows the wall clock of the newsroom.
+
+``ARTICLE_ID_LENGTH = 12`` encodes only the first 9 bytes of the title, so two
+same-minute items sharing a title prefix collide on one file name. That defect is
+known and deliberately unfixed.
 """
 
 from __future__ import annotations

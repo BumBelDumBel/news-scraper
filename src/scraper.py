@@ -3,8 +3,14 @@
 A concrete scraper only states *where* its article lives (container selector),
 what belongs to the body (``extra_block_selectors``), what is site chrome
 (``drop_selectors``) and which pages hold no article at all by design
-(``non_article_selectors``). Downloading, parsing and markdown conversion
+``non_article_selectors``). Downloading, parsing and markdown conversion
 happen here.
+
+A site that splits one article over several pages sets ``next_page_selector``
+(and ``max_pages``); the walk here then follows the ``rel="next"`` chain and
+appends every continuation page to the same document, stopping at the last
+page, at a page already seen and at ``max_pages``. A page whose next-page link
+is broken counts as one failed article; the rest of the feed is unaffected.
 """
 
 from __future__ import annotations
