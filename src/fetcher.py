@@ -5,6 +5,11 @@ One request is given ``DEFAULT_TIMEOUT_SECONDS`` and a single retry. Statuses in
 honoured, capped at ``MAX_RETRY_WAIT_SECONDS`` so a run still finishes. Hosts
 that reject a browser ``User-Agent`` are served their own from
 ``PER_HOST_USER_AGENT`` instead.
+
+One instance serves every feed thread: the app only does plain GETs with fixed
+headers and keeps no cookie state, so the session's documented thread
+unsafety - cookie and header mutation - cannot bite; urllib3's connection pool
+is internally locked.
 """
 
 from __future__ import annotations

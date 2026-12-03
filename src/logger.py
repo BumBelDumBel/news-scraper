@@ -72,7 +72,16 @@ class Logger:
 
     def plain(self, message: str) -> None:
         """Unformatted output, used for the help page."""
-        print(message, file=self._stream)
+        self._emit(message)
+
+    def _emit(self, line: str) -> None:
+        """One write call per line, newline included.
+
+        ``print`` would send the text and the newline as two writes, and feed
+        threads log concurrently: two half-lines could interleave into one
+        garbled line. A single write cannot be split.
+        """
+        self._stream.write(line + "\n")
 
     def _write(self, level: str, message: str, component: str) -> None:
         stamp = datetime.now().strftime("%H:%M:%S")
@@ -84,4 +93,4 @@ class Logger:
             prefix = f"{_DIM}{prefix}{_RESET}"
             if level == "FATAL":
                 message = f"{_BOLD}{message}{_RESET}"
-        print(f"{stamp} {label}{prefix} {message}", file=self._stream)
+        self._emit(f"{stamp} {label}{prefix} {message}")

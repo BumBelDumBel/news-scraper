@@ -4,6 +4,7 @@ import json
 import os
 import re
 import stat
+import threading
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from itertools import count
@@ -38,19 +39,41 @@ CONFIG = [
      "category": ["tech", "gaming"], "link": "https://example.invalid/fm.xml"},
 ]
 
+FEED2_URL = "https://example.invalid/feed2.xml"
+
+#: Two feeds that both resolve to the tagesschau scraper (same slug, distinct
+#: ids), so tests of multi-feed runs have two working feeds to run.
+CONFIG_PAIR = [
+    {"name": "Tagesschau", "id": "ts", "lang": "de",
+     "category": ["politics"], "link": FEED_URL},
+    {"name": "tagesschau", "id": "ts2", "lang": "de",
+     "category": ["politics"], "link": FEED2_URL},
+]
+
+
+def feed_xml(*items: tuple[str, str]) -> bytes:
+    """An RSS feed with one dated item per (title, link) pair."""
+    body = "".join(
+        f"  <item><title>{title}</title><link>{link}</link>\n"
+        f"    <pubDate>Sat, 28 Nov 2026 17:30:00 +0100</pubDate></item>\n"
+        for title, link in items)
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<rss version="2.0"><channel><title>Test</title>\n{body}</channel></rss>').encode()
+
 PAGES = {FEED_URL: RSS, ARTICLE_URL: fixture_bytes("tagesschau_article_0.html")}
 
 
 class Harness:
     """One run of the pipeline against a temp export tree and a stub transport."""
 
-    def __init__(self, tmp_path: Path, pages=None, failing=()):
+    def __init__(self, tmp_path: Path, pages=None, failing=(), config=None, fetcher=None):
         self.export_dir = tmp_path / "export"
         self.config_path = tmp_path / "config.json"
-        self.config_path.write_text(json.dumps(CONFIG), encoding="utf-8")
+        self.config_path.write_text(json.dumps(config or CONFIG), encoding="utf-8")
         self.buffer = StringIO()
         self.logger = Logger(stream=self.buffer, colour=False)
-        self.fetcher = StubFetcher(pages if pages is not None else PAGES, failing)
+        self.fetcher = fetcher if fetcher is not None else StubFetcher(
+            pages if pages is not None else PAGES, failing)
         ids = count(1)
         self.id_factory = lambda: f"uuid-{next(ids)}"
 
@@ -230,6 +253,89 @@ class TestFeedFailures:
         assert runner.run(["scrape", "-o", "ts"]) == EXIT_OK
         assert "feed not usable:" in runner.log
         assert "0 saved, 0 already in index, 0 non-article pages, 0 article failures" in runner.log
+
+
+# ------------------------------------------------------------- concurrent feeds
+
+CRASH_URL = "https://example.invalid/article-crash"
+
+
+class OverlapFetcher(StubFetcher):
+    """Holds every URL in ``gated`` on a two-party barrier.
+
+    A sequential run blocks in the first feed and times out into a crash; a
+    parallel one releases both - the offline proof that feeds overlap.
+    """
+
+    def __init__(self, pages: dict[str, bytes], gated: tuple[str, ...]):
+        super().__init__(pages)
+        self._gated = set(gated)
+        self._barrier = threading.Barrier(2)
+
+    def get(self, url: str) -> bytes:
+        if url in self._gated:
+            self._barrier.wait(timeout=5)
+        return super().get(url)
+
+
+class CrashFetcher(StubFetcher):
+    """Answers one URL with a plain RuntimeError: the kind of bug no feed loop
+    catches, which the feed thread must report instead of dying silently."""
+
+    def __init__(self, pages: dict[str, bytes], crashing: tuple[str, ...]):
+        super().__init__(pages)
+        self._crashing = set(crashing)
+
+    def get(self, url: str) -> bytes:
+        if url in self._crashing:
+            raise RuntimeError("boom")
+        return super().get(url)
+
+
+class TestConcurrentFeeds:
+    def test_the_feeds_are_scraped_at_the_same_time(self, tmp_path):
+        pages = {FEED_URL: feed_xml(("Erste Meldung", ARTICLE_URL)),
+                 FEED2_URL: feed_xml(("Zweite Meldung", ARTICLE2_URL)),
+                 ARTICLE_URL: fixture_bytes("tagesschau_article_0.html"),
+                 ARTICLE2_URL: fixture_bytes("tagesschau_article_2.html")}
+        runner = Harness(tmp_path, config=CONFIG_PAIR,
+                         fetcher=OverlapFetcher(pages, (FEED_URL, FEED2_URL)))
+        assert runner.run(["scrape", "-a"]) == EXIT_OK
+        assert "crashed while scraping" not in runner.log
+        assert {FEED_URL, FEED2_URL} <= set(runner.fetcher.requested)
+        # The merge folds the outcomes in config order no matter which thread
+        # finished first, so the manifest matches a sequential run.
+        assert [entry["title"] for entry in runner.index()] == ["Erste Meldung", "Zweite Meldung"]
+
+    def test_a_link_two_feeds_carry_is_saved_once(self, tmp_path):
+        pages = {FEED_URL: feed_xml(("Erste Meldung", ARTICLE_URL)),
+                 FEED2_URL: feed_xml(("Erste Meldung copy", ARTICLE_URL)),
+                 ARTICLE_URL: fixture_bytes("tagesschau_article_0.html")}
+        runner = Harness(tmp_path, config=CONFIG_PAIR, pages=pages)
+        assert runner.run(["scrape", "-a"]) == EXIT_OK
+        assert runner.files() == ["uuid-1.md"]
+        assert [entry["title"] for entry in runner.index()] == ["Erste Meldung"]
+        assert "1 saved, 1 already in index" in runner.log
+        assert "orphan" not in runner.log
+        # Both feeds fetched the page - the cost accepted in the task.
+        assert runner.fetcher.requested.count(ARTICLE_URL) == 2
+
+    def test_a_crashing_feed_is_reported_and_its_work_is_salvaged(self, tmp_path):
+        pages = {FEED_URL: feed_xml(("Erste Meldung", ARTICLE_URL), ("Kaputt", CRASH_URL)),
+                 FEED2_URL: feed_xml(("Zweite Meldung", ARTICLE2_URL)),
+                 ARTICLE_URL: fixture_bytes("tagesschau_article_0.html"),
+                 ARTICLE2_URL: fixture_bytes("tagesschau_article_2.html")}
+        runner = Harness(tmp_path, config=CONFIG_PAIR,
+                         fetcher=CrashFetcher(pages, crashing=(CRASH_URL,)))
+        assert runner.run(["scrape", "-a"]) == EXIT_OK
+        assert "[Tagesschau] crashed while scraping: RuntimeError: boom" in runner.log
+        assert "[Tagesschau] 1 of 2 articles were salvaged from the crash" in runner.log
+        assert "2 items:" not in runner.log
+        assert "2 saved, 0 already in index" in runner.log
+        assert "1 feed failures" in runner.log
+        # The articles scraped before the crash are kept, in config feed order.
+        assert runner.files() == ["uuid-1.md", "uuid-2.md"]
+        assert [entry["title"] for entry in runner.index()] == ["Erste Meldung", "Zweite Meldung"]
 
 
 # ---------------------------------------------------------- storage commands

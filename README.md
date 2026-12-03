@@ -2,7 +2,8 @@
 
 Scrapes the RSS feeds listed in `config.json`, saving every article as one UTF-8 markdown file under
 `export/<feed>/` and keeping the manifest of all of them in `export/index.json`. Python only; `uv sync`
-sets up the environment.
+sets up the environment. Feeds are scraped in parallel, one thread per feed; the items of one feed are
+fetched one after the other, so one slow or blocked feed only delays itself.
 
 ## Run
 
