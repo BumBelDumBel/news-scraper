@@ -27,6 +27,27 @@ id, feed without a scraper — says so and stops; a scraper failure on one artic
 "no feed matches" only logs a warning. Without `-v` the console shows one line per feed plus the closing
 summary, and warnings or errors whenever something went wrong.
 
+## MCP server
+
+`mcp_server.py` exposes the four commands plus `feeds_info` and `orphans` as MCP tools, so an MCP host
+(Claude Desktop, Claude Code, Cursor, ...) can scrape and read the export itself. `list` and `get`
+answer as structured data — `title`, `link`, `date` (ISO-8601 UTC), `source` and `index`; `get` adds the
+full markdown `content`. `scrape` and `remove` answer with the run's log lines.
+
+```bash
+uv run mcp run mcp_server.py                                   # stdio: a host launches this file
+uv run mcp run mcp_server.py --transport streamable-http       # HTTP at 127.0.0.1:8000/mcp
+uv run mcp dev mcp_server.py                                   # poke it in the Inspector (needs npx)
+uv run mcp install mcp_server.py --name "news-scraper"         # register with Claude Desktop
+```
+
+A big scrape takes minutes and hosts enforce their own tool timeouts: the server sends a progress
+notification every five seconds while a run works (spec-compliant hosts reset their timeout clock on
+it), and one feed per call (`only=["ts"]`) keeps each call short.
+
+`scrape` and `remove` build the argv list of their command and run the same pipeline as the CLI; a call
+argparse would reject answers as a failed tool result instead of ending the server process.
+
 ## Checks and tests
 
 ```bash
