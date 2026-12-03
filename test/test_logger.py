@@ -63,3 +63,21 @@ class TestFormatting:
         logger.warning("anomaly")
         lines = buffer.getvalue().splitlines()
         assert lines[0].index("DEBUG") == lines[1].index("WARNING")
+
+    def test_each_line_is_a_single_write_call(self):
+        """Feed threads log concurrently: two writes per line could interleave
+        into one garbled half-line, so every line must go out whole."""
+
+        class CountingStream(StringIO):
+            def __init__(self):
+                super().__init__()
+                self.writes = 0
+
+            def write(self, text):
+                self.writes += 1
+                return super().write(text)
+
+        stream = CountingStream()
+        Logger(stream=stream, colour=False).info("summary")
+        Logger(stream=stream, colour=False).plain("table row")
+        assert stream.writes == 2
