@@ -3,6 +3,10 @@
 main.py holds no scraping logic of its own: it wires the components into the
 project's pipeline - arguments, config, feed selection, pre-flight scraper
 check, per item skip/fetch, save - and chooses the log level for each failure.
+Each selected feed is scraped in its own thread; the items of one feed stay
+sequential. The threads only download and convert: the index, the run stats
+and the export files belong to the main thread, which merges every feed's
+local outcome once all threads have finished.
 
 export/index.json is the record: an article whose link is in the manifest is
 never fetched again, and the manifest is rewritten once per run, after every
@@ -21,7 +25,8 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -36,6 +41,7 @@ from src.fetcher import Fetcher
 from src.index import ArticleIndex, IndexFormatError
 from src.logger import Logger
 from src.rss_reader import (
+    ArticleRef,
     ConfigError,
     FeedLoadError,
     FeedSource,
@@ -69,6 +75,25 @@ class RunStats:
         return (f"{self.saved} saved, {self.already_known} already in index, "
                 f"{self.non_articles} non-article pages, {self.article_failures} article "
                 f"failures, {self.undated} undated items, {self.feed_failures} feed failures")
+
+
+@dataclass
+class FeedOutcome:
+    """What one feed thread produced; nothing in it is shared.
+
+    ``articles`` pairs every scraped item with its markdown, waiting for the
+    main thread to save and index it. A feed whose load failed or whose thread
+    crashed sets ``failed`` and contributes nothing, partial work included.
+    """
+
+    source: FeedSource
+    item_count: int = 0
+    articles: list[tuple[ArticleRef, str]] = field(default_factory=list)
+    already_known: int = 0
+    non_articles: int = 0
+    article_failures: int = 0
+    undated: int = 0
+    failed: bool = False
 
 
 class Application:
@@ -142,8 +167,7 @@ class Application:
 
         stats = RunStats()
         known_links = self._index.links
-        for source in sources:
-            self._run_feed(source, scrapers[source.slug], stats, known_links)
+        self._merge_feeds(self._scrape_feeds(sources, scrapers, known_links), stats, known_links)
         manifest_written = True
         if stats.saved:
             manifest_written = self._index.save()
@@ -311,56 +335,108 @@ class Application:
             return None
         return resolved
 
-    def _run_feed(self, source: FeedSource, implementation: type[ArticleScraper],
-                  stats: RunStats, known_links: set[str]) -> None:
-        component = source.name
-        try:
-            feed = self._reader.load_feed(source)
-        except FeedLoadError as error:
-            self._logger.error(f"feed not usable: {error}", component)
-            stats.feed_failures += 1
-            return
+    # ------------------------------------------------------ feed threads and merge
 
+    def _scrape_feeds(self, sources: list[FeedSource],
+                      scrapers: dict[str, type[ArticleScraper]],
+                      known_links: set[str]) -> list[FeedOutcome]:
+        """One thread per feed, uncapped - config holds a handful of feeds.
+
+        The run waits for every thread. ``known_links`` is shared read-only:
+        it is the manifest loaded before the threads start, and only the
+        merge below ever writes index, stats or files.
+        """
+        with ThreadPoolExecutor(max_workers=len(sources)) as pool:
+            futures = [pool.submit(self._scrape_feed, source, scrapers[source.slug], known_links)
+                       for source in sources]
+            return [future.result() for future in futures]
+
+    def _scrape_feed(self, source: FeedSource,
+                     implementation: type[ArticleScraper],
+                     known_links: set[str]) -> FeedOutcome:
+        """Download one feed and scrape its items, in its own thread.
+
+        Everything stays in the returned outcome. An unexpected exception
+        must not end the run silently: it is logged as that feed failing,
+        and whatever the feed had collected so far is discarded - the next
+        run fetches those items again, dedup only knows saved articles.
+        """
+        outcome = FeedOutcome(source=source)
+        try:
+            self._scrape_items(source, implementation, known_links, outcome)
+        except FeedLoadError as error:
+            self._logger.error(f"feed not usable: {error}", source.name)
+            outcome.failed = True
+        except Exception as error:
+            self._logger.error(
+                f"crashed while scraping: {type(error).__name__}: {error}", source.name)
+            outcome.failed = True
+        return outcome
+
+    def _scrape_items(self, source: FeedSource, implementation: type[ArticleScraper],
+                      known_links: set[str], outcome: FeedOutcome) -> None:
+        feed = self._reader.load_feed(source)
+        outcome.item_count = len(feed.items)
         scraper = implementation(self._fetcher)
-        saved = known = failed = undated = non_article = 0
         for item in feed.items:
             if item.published is None:
-                self._logger.warning(f"no publish date, skipping: {item.title!r}", component)
-                undated += 1
+                self._logger.warning(f"no publish date, skipping: {item.title!r}", source.name)
+                outcome.undated += 1
                 continue
             if item.link in known_links:
                 # Known before fetching: saves the HTTP request, not just the write.
                 self._logger.debug(f"link already in the index, not fetched: {item.link}",
-                                   component)
-                known += 1
+                                   source.name)
+                outcome.already_known += 1
                 continue
             try:
                 markdown = scraper.scrape(item)
             except SkipItem as error:
-                self._logger.debug(f"skipping: {error}", component)
-                non_article += 1
+                self._logger.debug(f"skipping: {error}", source.name)
+                outcome.non_articles += 1
                 continue
             except ScrapeError as error:
-                self._logger.warning(f"could not scrape: {error}", component)
-                failed += 1
+                self._logger.warning(f"could not scrape: {error}", source.name)
+                outcome.article_failures += 1
                 continue
-            path = self._saver.path_for(item)
-            if self._saver.save(path, markdown):
-                self._index.add(item, path.stem)
-                known_links.add(item.link)
-                self._logger.debug(f"saved {path.name} <- {item.link}", component)
-                saved += 1
-            else:
-                failed += 1
+            outcome.articles.append((item, markdown))
 
-        stats.saved += saved
-        stats.already_known += known
-        stats.article_failures += failed
-        stats.undated += undated
-        stats.non_articles += non_article
-        self._logger.info(
-            f"{len(feed.items)} items: {saved} saved, {known} already in index, "
-            f"{non_article} non-article, {failed} failed, {undated} undated", component)
+    def _merge_feeds(self, outcomes: list[FeedOutcome], stats: RunStats,
+                     known_links: set[str]) -> None:
+        """Fold each feed's outcome into the run, in config feed order.
+
+        Only here do the index, the stats and the export files move, so the
+        manifest ends up exactly as a sequential run would have written it.
+        A link two feeds carried in one run is kept for the first (it was
+        fetched twice, the accepted cost) and counted as known for the other.
+        """
+        for outcome in outcomes:
+            if outcome.failed:
+                stats.feed_failures += 1
+                continue
+            saved = failed = 0
+            for item, markdown in outcome.articles:
+                if item.link in known_links:
+                    outcome.already_known += 1
+                    continue
+                path = self._saver.path_for(item)
+                if self._saver.save(path, markdown):
+                    self._index.add(item, path.stem)
+                    known_links.add(item.link)
+                    self._logger.debug(f"saved {path.name} <- {item.link}", outcome.source.name)
+                    saved += 1
+                else:
+                    failed += 1
+            stats.saved += saved
+            stats.already_known += outcome.already_known
+            stats.non_articles += outcome.non_articles
+            stats.article_failures += outcome.article_failures + failed
+            stats.undated += outcome.undated
+            self._logger.info(
+                f"{outcome.item_count} items: {saved} saved, "
+                f"{outcome.already_known} already in index, {outcome.non_articles} "
+                f"non-article, {outcome.article_failures + failed} failed, "
+                f"{outcome.undated} undated", outcome.source.name)
 
 
 def main(argv: list[str] | None = None) -> int:
