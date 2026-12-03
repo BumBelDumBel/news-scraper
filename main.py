@@ -83,7 +83,8 @@ class FeedOutcome:
 
     ``articles`` pairs every scraped item with its markdown, waiting for the
     main thread to save and index it. A feed whose load failed or whose thread
-    crashed sets ``failed`` and contributes nothing, partial work included.
+    crashed sets ``failed``: it stays counted as a feed failure, but the
+    articles already scraped are still salvaged at merge.
     """
 
     source: FeedSource
@@ -358,8 +359,8 @@ class Application:
 
         Everything stays in the returned outcome. An unexpected exception
         must not end the run silently: it is logged as that feed failing,
-        and whatever the feed had collected so far is discarded - the next
-        run fetches those items again, dedup only knows saved articles.
+        while whatever the feed had scraped up to the crash is kept for the
+        merge to salvage.
         """
         outcome = FeedOutcome(source=source)
         try:
@@ -409,11 +410,16 @@ class Application:
         manifest ends up exactly as a sequential run would have written it.
         A link two feeds carried in one run is kept for the first (it was
         fetched twice, the accepted cost) and counted as known for the other.
+        A crashed feed still counts as one feed failure, but its scraped
+        articles are salvaged - the fetches already paid for are not thrown
+        away - and its salvage line stands in for that feed's per-feed
+        summary.
         """
         for outcome in outcomes:
-            if outcome.failed:
-                stats.feed_failures += 1
-                continue
+            if outcome.failed and outcome.articles:
+                self._logger.info(
+                    f"{len(outcome.articles)} of {outcome.item_count} articles "
+                    "were salvaged from the crash", outcome.source.name)
             saved = failed = 0
             for item, markdown in outcome.articles:
                 if item.link in known_links:
@@ -432,6 +438,9 @@ class Application:
             stats.non_articles += outcome.non_articles
             stats.article_failures += outcome.article_failures + failed
             stats.undated += outcome.undated
+            if outcome.failed:
+                stats.feed_failures += 1
+                continue
             self._logger.info(
                 f"{outcome.item_count} items: {saved} saved, "
                 f"{outcome.already_known} already in index, {outcome.non_articles} "

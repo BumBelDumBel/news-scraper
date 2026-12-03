@@ -320,7 +320,7 @@ class TestConcurrentFeeds:
         # Both feeds fetched the page - the cost accepted in the task.
         assert runner.fetcher.requested.count(ARTICLE_URL) == 2
 
-    def test_a_crashing_feed_is_reported_and_the_others_finish(self, tmp_path):
+    def test_a_crashing_feed_is_reported_and_its_work_is_salvaged(self, tmp_path):
         pages = {FEED_URL: feed_xml(("Erste Meldung", ARTICLE_URL), ("Kaputt", CRASH_URL)),
                  FEED2_URL: feed_xml(("Zweite Meldung", ARTICLE2_URL)),
                  ARTICLE_URL: fixture_bytes("tagesschau_article_0.html"),
@@ -329,11 +329,13 @@ class TestConcurrentFeeds:
                          fetcher=CrashFetcher(pages, crashing=(CRASH_URL,)))
         assert runner.run(["scrape", "-a"]) == EXIT_OK
         assert "[Tagesschau] crashed while scraping: RuntimeError: boom" in runner.log
+        assert "[Tagesschau] 1 of 2 articles were salvaged from the crash" in runner.log
+        assert "2 items:" not in runner.log
+        assert "2 saved, 0 already in index" in runner.log
         assert "1 feed failures" in runner.log
-        # The crashed feed contributes nothing - its scraped item is discarded,
-        # so the next run fetches it again instead of hiding a half-scraped feed.
-        assert runner.files() == ["uuid-1.md"]
-        assert [entry["title"] for entry in runner.index()] == ["Zweite Meldung"]
+        # The articles scraped before the crash are kept, in config feed order.
+        assert runner.files() == ["uuid-1.md", "uuid-2.md"]
+        assert [entry["title"] for entry in runner.index()] == ["Erste Meldung", "Zweite Meldung"]
 
 
 # ---------------------------------------------------------- storage commands
