@@ -1,0 +1,8 @@
+# The MCP server on :8000/mcp. The server has no auth and can scrape and
+# delete articles: publish the port only where trusted clients reach it.
+services:
+  news-scraper-mcp:
+    build: .
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

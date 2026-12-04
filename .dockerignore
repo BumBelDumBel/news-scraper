@@ -1,0 +1,14 @@
+.git/
+.github/
+export/
+test/
+tools/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+AGENTS.md
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yaml
