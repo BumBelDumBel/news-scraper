@@ -35,10 +35,10 @@ answer as structured data — `title`, `link`, `date` (ISO-8601 UTC), `source` a
 full markdown `content`. `scrape` and `remove` answer with the run's log lines.
 
 ```bash
-uv run mcp run mcp_server.py                                   # stdio: a host launches this file
-uv run mcp run mcp_server.py --transport streamable-http       # HTTP at 127.0.0.1:8000/mcp
-uv run mcp dev mcp_server.py                                   # poke it in the Inspector (needs npx)
-uv run mcp install mcp_server.py --name "news-scraper"         # register with Claude Desktop
+uv run python main.py mcp                                   # stdio: a host launches this
+uv run python main.py mcp --host 0.0.0.0 --port 8000        # HTTP at :8000/mcp
+uv run mcp dev mcp_server.py                                # poke it in the Inspector (needs npx)
+uv run mcp install mcp_server.py:mcp --name "news-scraper"  # register with Claude Desktop
 ```
 
 A big scrape takes minutes and hosts enforce their own tool timeouts: the server sends a progress
@@ -47,6 +47,24 @@ it), and one feed per call (`only=["ts"]`) keeps each call short.
 
 `scrape` and `remove` build the argv list of their command and run the same pipeline as the CLI; a call
 argparse would reject answers as a failed tool result instead of ending the server process.
+
+## Docker
+
+The image runs the MCP server over HTTP: `python:3.12-slim` with dependencies from `uv.lock`, `config.json`
+and the code baked in, a non-root user, and the default command
+`python main.py mcp --host 0.0.0.0 --port 8000`.
+
+```bash
+docker build -t news-scraper-mcp .
+docker compose up -d                    # MCP endpoint at http://localhost:8000/mcp
+```
+
+Any MCP host over HTTP points at `http://<host>:8000/mcp` (streamable HTTP). The container's `export/` is
+throwaway by design — hosts scrape on demand, and there is no volume to configure. The server has no auth
+and `remove` is destructive: publish port 8000 only where trusted clients reach it. Other commands still
+work in the same image, e.g. `docker run --rm news-scraper-mcp list`.
+
+Local development builds and runs the same files with podman; the commands are interchangeable.
 
 ## Checks and tests
 
