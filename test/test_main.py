@@ -148,7 +148,8 @@ class TestOrphans:
         (legacy / "2026-11-26 09-30 VFNNQy1GYWJy.md").write_text("alt", encoding="utf-8")
         (legacy / "notes.txt").write_text("kein artikel", encoding="utf-8")
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
-        assert "1 orphaned article files under export/ - 'list --orphans' shows them" in harness.log
+        # the stray .txt counts as an orphan next to the stray .md
+        assert "2 orphaned files under export/ - 'list --orphans' shows them" in harness.log
 
     def test_a_clean_run_says_nothing_about_orphans(self, harness):
         assert harness.run(["scrape", "-o", "ts"]) == EXIT_OK
@@ -176,7 +177,7 @@ class TestManifestWriteFailures:
             os.chmod(manifest, stat.S_IWRITE | stat.S_IREAD)
         assert "could not write" in harness.log
         assert "[summary] 1 saved" in harness.log
-        assert "1 orphaned article files" in harness.log
+        assert "1 orphaned files" in harness.log
         assert harness.files() == ["uuid-1.md"]
 
     def test_remove_keeps_every_file_when_the_manifest_rewrite_fails(self, saved):
@@ -495,9 +496,12 @@ class TestGet:
             saved.run(["get"])
         assert caught.value.code != 0
 
-    def test_negative_indexes_are_not_wrapped(self, saved):
-        assert saved.run(["get", "-1"]) == EXIT_FAILURE
-        assert "no article at index -1" in saved.log
+    def test_a_negative_index_stops_through_argparse(self, saved, capsys):
+        # The parser rejects it: '-1' would wrap a Python list, not name a position.
+        with pytest.raises(SystemExit) as caught:
+            saved.run(["get", "-1"])
+        assert caught.value.code != 0
+        assert "negative" in capsys.readouterr().err
 
 
 class TestMcpCommand:

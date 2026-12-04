@@ -89,7 +89,8 @@ Article files are named by uuid4 and carry no metadata. The metadata is in `inde
 extension (the article sits at `export/<source>/<file>.md`), and `pubDate` ISO-8601 **UTC**. An article's
 index is its position in that list — what `list`, `get` and `remove` show and take. Dedup is the `link`: a
 link already in the manifest is never fetched again, and the manifest is rewritten once per scrape run,
-after all feeds. A `.md` file the manifest does not know is an orphan: every run counts them in a warning,
+after all feeds. Any file under `export/` the manifest does not know — the
+manifest itself apart — is an orphan: every run counts them in a warning,
 and `list --orphans` / `remove --orphans` show and delete them. Each file starts with `# <RSS item title>`,
 then the article body: paragraphs and headings h1-h3, h4 and deeper flattened to text, everything else
 dropped.

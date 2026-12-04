@@ -197,6 +197,8 @@ class TestBadCalls:
         ["remove", "-t", "soon"],           # hours must be a number
         ["get"],                            # get without any index
         ["get", "-o", "ts"],                # get takes numbers, not filters
+        ["get", "-1"],                      # an index is a position, never negative
+        ["get", "1.5"],                     # ... and a whole number
         ["list", "--orphans", "-t", "4"],    # --orphans is its own mode
         ["list", "--orphans", "-o", "ts"],   # ... against both filters
         ["list", "--orphans", "-s"],         # ... and against the short flag

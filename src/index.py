@@ -155,16 +155,21 @@ class ArticleIndex:
     # ---------------------------------------------------------------------- orphans
 
     def unindexed_markdown(self) -> list[Path]:
-        """Every .md under an export subfolder that the manifest does not list."""
+        """Every file under export/ that the manifest does not list as an article.
+
+        The manifest names its articles 'export/<source>/<file>.md'; anything
+        else on disk - a stray .txt, a half-written leftover - is an orphan
+        too, so nothing under export/ can hide from 'list --orphans' and
+        'remove --orphans'. A file called index.json is the manifest itself
+        and never an orphan.
+        """
         if not self._dir.is_dir():
             return []
-        known = {entry.file for entry in self._entries}
+        known = {self.path_for(entry) for entry in self._entries}
         return sorted(
             path
-            for folder in self._dir.iterdir()
-            if folder.is_dir()
-            for path in folder.glob("*.md")
-            if path.stem not in known
+            for path in self._dir.rglob("*")
+            if path.is_file() and path not in known and path.name != INDEX_FILE_NAME
         )
 
 
