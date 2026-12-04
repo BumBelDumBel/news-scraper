@@ -178,3 +178,37 @@ def test_mcp_cli_loads_the_file_without_a_sys_modules_entry():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.mcp.name == "news-scraper"
+
+
+# ------------------------------------------------------------------- serving
+
+class TestServe:
+    """Which transport serve chooses, and how it configures the HTTP one."""
+
+    @pytest.fixture
+    def runs(self, monkeypatch) -> list:
+        calls: list = []
+        monkeypatch.setattr(mcp_server.mcp, "run",
+                            lambda *args, **kwargs: calls.append((args, kwargs)))
+        return calls
+
+    def test_without_an_address_the_server_runs_on_stdio(self, runs):
+        mcp_server.serve()
+        assert runs == [((), {})]
+
+    def test_an_address_serves_streamable_http_there(self, runs):
+        mcp_server.serve(host="0.0.0.0", port=8000)
+        args, kwargs = runs[0]
+        assert args == ()
+        assert kwargs["transport"] == "streamable-http"
+        assert kwargs["host"] == "0.0.0.0"
+        assert kwargs["port"] == 8000
+
+    def test_the_dns_rebinding_guard_stays_off(self, runs):
+        # A hosted server is reached by domain or IP; the guard would 421 it.
+        mcp_server.serve(host="0.0.0.0", port=8000)
+        assert runs[0][1]["transport_security"].enable_dns_rebinding_protection is False
+
+    def test_a_lone_host_falls_back_to_the_default_port(self, runs):
+        mcp_server.serve(host="0.0.0.0")
+        assert runs[0][1]["port"] == 8000

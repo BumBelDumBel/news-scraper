@@ -13,6 +13,7 @@ from src.cli import (
     Cli,
     GetArgs,
     ListArgs,
+    McpArgs,
     RemoveArgs,
     Selection,
 )
@@ -94,9 +95,27 @@ class TestStorageArguments:
         assert cli.parse(["get", "3", "0", "12"]).args == GetArgs(indexes=(3, 0, 12))
 
 
+class TestMcpArguments:
+    def test_bare_mcp_means_stdio(self, cli):
+        assert cli.parse(["mcp"]).args == McpArgs()
+
+    def test_host_alone_switches_to_http_with_the_default_port(self, cli):
+        assert cli.parse(["mcp", "--host", "0.0.0.0"]).args == McpArgs(host="0.0.0.0", port=8000)
+
+    def test_port_alone_switches_to_http_with_the_default_host(self, cli):
+        assert cli.parse(["mcp", "--port", "9000"]).args == McpArgs(host="127.0.0.1", port=9000)
+
+    def test_host_and_port_are_taken_as_given(self, cli):
+        invocation = cli.parse(["mcp", "--host", "0.0.0.0", "--port", "8000"])
+        assert invocation.args == McpArgs(host="0.0.0.0", port=8000)
+
+    def test_port_zero_survives_the_default(self, cli):
+        assert cli.parse(["mcp", "--port", "0"]).args == McpArgs(host="127.0.0.1", port=0)
+
+
 class TestCommands:
-    def test_the_four_commands(self, cli):
-        assert cli.commands == ("scrape", "list", "remove", "get")
+    def test_the_five_commands(self, cli):
+        assert cli.commands == ("scrape", "list", "remove", "get", "mcp")
 
     def test_the_command_is_part_of_the_result(self, cli):
         assert cli.parse(["scrape", "-a"]).command == "scrape"
@@ -115,7 +134,7 @@ class TestCommands:
 class TestHelpPages:
     @pytest.mark.parametrize("argv", [
         ["-h"], ["scrape", "-h"], ["scrape", "--help"], ["-v", "-h"],
-        ["list", "-h"], ["remove", "-h"], ["get", "-h"],
+        ["list", "-h"], ["remove", "-h"], ["get", "-h"], ["mcp", "-h"],
     ])
     def test_help_works_at_both_levels(self, cli, argv):
         with pytest.raises(SystemExit) as caught:
@@ -132,6 +151,7 @@ class TestHelpPages:
         assert re.search(r"list\s+list the saved articles", out)
         assert re.search(r"remove\s+delete saved articles", out)
         assert re.search(r"get\s+print article files", out)
+        assert re.search(r"mcp\s+serve the MCP tools", out)
         assert "-v, --verbose" in out
         assert "-a, --all" not in out
 
@@ -149,6 +169,14 @@ class TestHelpPages:
         assert "-t, --hours" in out
         assert "--orphans" in out
         assert 'python main.py list -t 12 -o "ts"' in out
+
+    def test_the_mcp_help_shows_its_options(self, cli, capsys):
+        with pytest.raises(SystemExit):
+            cli.parse(["mcp", "-h"])
+        out = capsys.readouterr().out
+        assert "--host" in out
+        assert "--port" in out
+        assert "python main.py mcp --host 0.0.0.0 --port 8000" in out
 
 
 class TestBadCalls:
@@ -172,6 +200,7 @@ class TestBadCalls:
         ["list", "--orphans", "-t", "4"],    # --orphans is its own mode
         ["list", "--orphans", "-o", "ts"],   # ... against both filters
         ["list", "--orphans", "-s"],         # ... and against the short flag
+        ["mcp", "--port", "loud"],          # port must be a number
     ])
     def test_the_program_stops_with_a_non_zero_code(self, cli, argv):
         with pytest.raises(SystemExit) as caught:

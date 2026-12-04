@@ -8,7 +8,8 @@ commands, ``python main.py scrape -h`` explains the selectors.
 argparse reads argv - the command lookup, the help pages and the stop on a bad
 call are all its own. This module only says which options exist and what a
 parsed command means for the pipeline: a ``Selection`` for scrape, ``ListArgs``,
-``RemoveArgs`` or ``GetArgs`` for the storage commands. Matching feed ids
+``RemoveArgs`` or ``GetArgs`` for the storage commands and ``McpArgs`` for the
+MCP server. Matching feed ids
 against the configured feeds is the rss_reader's job, which is why an unknown
 ``-o`` id is reported there and not here.
 """
@@ -23,6 +24,11 @@ SCRAPE = "scrape"
 LIST = "list"
 REMOVE = "remove"
 GET = "get"
+MCP = "mcp"
+
+#: what ``mcp`` falls back to when only one of --host/--port is given
+MCP_DEFAULT_HOST = "127.0.0.1"
+MCP_DEFAULT_PORT = 8000
 
 _SELECTORS = ("-a/--all", "-o/--only", "-l/--language", "-c/--category")
 
@@ -79,6 +85,18 @@ class GetArgs:
 
 
 @dataclass(frozen=True)
+class McpArgs:
+    """How to serve the MCP tools: stdio, or streamable-http at an address.
+
+    Both unset means stdio. ``Cli`` fills in the missing default when only one
+    flag is given, so a set ``McpArgs`` always carries a complete address.
+    """
+
+    host: str | None = None
+    port: int | None = None
+
+
+@dataclass(frozen=True)
 class Invocation:
     """One program call: which command, what it acts on, how loud it is.
 
@@ -87,7 +105,7 @@ class Invocation:
     """
 
     command: str
-    args: Selection | ListArgs | RemoveArgs | GetArgs
+    args: Selection | ListArgs | RemoveArgs | GetArgs | McpArgs
     verbose: bool = False
 
 
@@ -140,6 +158,17 @@ examples:
   python main.py get 3 7              two articles, split by a dashed line
 
 The numbers are positions in export/index.json, as 'list' shows them.
+"""
+
+    _MCP_EPILOG = """\
+examples:
+  python main.py mcp                              stdio: a desktop host launches this
+  python main.py mcp --host 0.0.0.0 --port 8000   HTTP MCP at :8000/mcp
+
+Without --host/--port the server speaks MCP over stdin/stdout, the way hosts
+that launch it as a subprocess expect; the tool answers are the only thing
+on stdout. --host or --port switches to streamable-http, the missing flag
+falling back to 127.0.0.1 and 8000.
 """
 
     def __init__(self) -> None:
@@ -216,12 +245,28 @@ The numbers are positions in export/index.json, as 'list' shows them.
         self._get_parser.add_argument("index", nargs="+", type=int, metavar="INDEX",
                                       help="which articles to print, by their index")
 
+        self._mcp_parser = subparsers.add_parser(
+            MCP,
+            help="serve the MCP tools to an AI host",
+            description="Serve the scraper's tools over MCP: stdio, or streamable-http "
+                        "when --host/--port give an address.",
+            epilog=self._MCP_EPILOG,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        self._mcp_parser.add_argument("--host", metavar="HOST",
+                                      help="serve streamable-http on this address")
+        self._mcp_parser.add_argument("--port", type=int, metavar="PORT",
+                                      help="serve streamable-http on this port")
+
         #: command -> how its parsed namespace becomes the pipeline's input
-        self._builders: dict[str, Callable[..., Selection | ListArgs | RemoveArgs | GetArgs]] = {
+        self._builders: dict[
+            str, Callable[..., Selection | ListArgs | RemoveArgs | GetArgs | McpArgs]
+        ] = {
             SCRAPE: self._scrape_selection,
             LIST: self._list_args,
             REMOVE: self._remove_args,
             GET: self._get_args,
+            MCP: self._mcp_args,
         }
 
     @property
@@ -271,3 +316,10 @@ The numbers are positions in export/index.json, as 'list' shows them.
 
     def _get_args(self, args: argparse.Namespace) -> GetArgs:
         return GetArgs(indexes=tuple(args.index))
+
+    def _mcp_args(self, args: argparse.Namespace) -> McpArgs:
+        if args.host is None and args.port is None:
+            return McpArgs()
+        port = MCP_DEFAULT_PORT if args.port is None else args.port
+        host = MCP_DEFAULT_HOST if args.host is None else args.host
+        return McpArgs(host=host, port=port)

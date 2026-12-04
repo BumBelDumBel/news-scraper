@@ -498,3 +498,29 @@ class TestGet:
     def test_negative_indexes_are_not_wrapped(self, saved):
         assert saved.run(["get", "-1"]) == EXIT_FAILURE
         assert "no article at index -1" in saved.log
+
+
+class TestMcpCommand:
+    """The mcp command only starts the server; the tools have their own tests."""
+
+    @staticmethod
+    def served(monkeypatch) -> list:
+        import mcp_server
+
+        calls: list = []
+        monkeypatch.setattr(mcp_server, "serve", lambda *, host, port: calls.append((host, port)))
+        return calls
+
+    def test_stdio_and_http_reach_the_server_as_asked(self, monkeypatch):
+        calls = self.served(monkeypatch)
+        application = Application(logger=Logger(stream=StringIO()))
+        assert application.run(["mcp"]) == EXIT_OK
+        assert application.run(["mcp", "--host", "0.0.0.0", "--port", "8000"]) == EXIT_OK
+        assert calls == [(None, None), ("0.0.0.0", 8000)]
+
+    def test_the_mcp_run_logs_nothing(self, monkeypatch):
+        # Under stdio the logger's stream would be the protocol wire.
+        self.served(monkeypatch)
+        log = StringIO()
+        assert Application(logger=Logger(stream=log)).run(["mcp"]) == EXIT_OK
+        assert log.getvalue() == ""
