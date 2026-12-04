@@ -20,10 +20,10 @@ the explanation. A call argparse rejects would end the process through
 ``SystemExit`` - fatal for a server that must outlive one bad call - so
 that is caught and raised as a ``ToolError`` too.
 
-Run (stdio is the default; any host launches the file as a subprocess):
-    uv run mcp run mcp_server.py
-    uv run mcp run mcp_server.py --transport streamable-http   # on a port
-    uv run mcp dev mcp_server.py      # the Inspector, needs npx
+Run (the ``mcp`` command of the CLI, see ``main.py``):
+    uv run python main.py mcp                              # stdio: a host launches this
+    uv run python main.py mcp --host 0.0.0.0 --port 8000   # HTTP at :8000/mcp
+    uv run mcp dev mcp_server.py                           # poke it in the Inspector (needs npx)
 
 Do NOT add ``from __future__ import annotations`` back to this module: the
 ``mcp`` CLI (dev/run) loads the file outside the import machinery, with
@@ -44,10 +44,11 @@ import anyio
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import ToolAnnotations
 
 from main import CONFIG_PATH, EXIT_FAILURE, EXPORT_DIR, Application
-from src.cli import REMOVE, SCRAPE, Selection
+from src.cli import MCP_DEFAULT_PORT, REMOVE, SCRAPE, Selection
 from src.fetcher import Fetcher
 from src.index import ArticleIndex, IndexEntry, IndexFormatError
 from src.logger import Logger
@@ -353,5 +354,21 @@ def feeds_info() -> list[Feed]:
                  categories=list(feed["category"])) for feed in config]
 
 
-if __name__ == "__main__":
-    mcp.run()
+def serve(host: str | None = None, port: int | None = None) -> None:
+    """Run the server until the process is stopped: stdio, or streamable-http.
+
+    No address means stdio, the transport hosts use when they launch the
+    program themselves. An address selects streamable-http and switches off
+    the SDK's DNS-rebinding guard: it accepts only loopback ``Host`` headers,
+    and a hosted server is reached by domain or IP. Access control was never
+    the transport's job - the server has no auth; who may reach the port is
+    whoever publishes it.
+    """
+    if host is None:
+        mcp.run()
+        return
+    # The Cli fills the default when only --host is given; falling back here
+    # too keeps serve() honest when it is called on its own.
+    mcp.run(transport="streamable-http", host=host,
+            port=MCP_DEFAULT_PORT if port is None else port,
+            transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))

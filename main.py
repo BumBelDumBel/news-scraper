@@ -17,6 +17,7 @@ Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c pol
         python main.py list [-t 8] [-o "ts"] | list --orphans
         python main.py remove -t 24 | remove --all | remove --orphans
         python main.py get 0 3
+        python main.py mcp [--host HOST --port PORT]
         python main.py -h  lists the commands; <command> -h explains the options
         -v switches on the per-article DEBUG lines, off by default
 """
@@ -34,6 +35,7 @@ from src.cli import (
     Cli,
     GetArgs,
     ListArgs,
+    McpArgs,
     RemoveArgs,
     Selection,
 )
@@ -128,6 +130,8 @@ class Application:
             return self._run_list(args)
         if isinstance(args, RemoveArgs):
             return self._run_remove(args)
+        if isinstance(args, McpArgs):
+            return self._run_mcp(args)
         return self._run_get(args)
 
     # --------------------------------------------------------------- internals
@@ -292,6 +296,19 @@ class Application:
             if number:
                 self._logger.plain(self.GET_SEPARATOR)
             self._logger.plain(text.rstrip("\n"))
+        return EXIT_OK
+
+    def _run_mcp(self, args: McpArgs) -> int:
+        """Serve the MCP tools until the process is stopped.
+
+        The import is late: ``mcp_server.py`` imports from this module, so the
+        cycle only resolves while ``main`` is already running. Nothing is
+        logged on this path - under stdio the logger's stream is the protocol
+        wire, and a stray log line there corrupts it.
+        """
+        import mcp_server
+
+        mcp_server.serve(host=args.host, port=args.port)
         return EXIT_OK
 
     def _slugs_for_ids(self, ids: tuple[str, ...]) -> set[str] | None:
