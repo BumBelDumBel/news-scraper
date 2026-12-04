@@ -186,12 +186,18 @@ class TestOrphans:
         orphans = index.unindexed_markdown()
         assert [p.name for p in orphans] == ["ndr.md", "tagesschau.md"]
 
-    def test_a_non_markdown_sibling_is_not_an_orphan(self, index):
+    def test_a_non_markdown_sibling_is_an_orphan_too(self, index):
         folder = index.root / "tagesschau"
         folder.mkdir(parents=True)
         (folder / "notes.txt").write_text("x", encoding="utf-8")
         index.save()
-        assert index.unindexed_markdown() == []
+        assert [p.name for p in index.unindexed_markdown()] == ["notes.txt"]
+
+    def test_a_stray_at_the_export_root_counts_but_the_manifest_never(self, index):
+        index.root.mkdir(parents=True)
+        (index.root / "readme.txt").write_text("x", encoding="utf-8")
+        index.save()
+        assert [p.name for p in index.unindexed_markdown()] == ["readme.txt"]
 
     def test_no_export_folder_at_all_means_no_orphans(self, index):
         assert index.unindexed_markdown() == []

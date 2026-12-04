@@ -113,6 +113,22 @@ def _split_values(raw: str) -> tuple[str, ...]:
     return tuple(value.lower() for value in raw.split() if value)
 
 
+def _index_value(raw: str) -> int:
+    """argparse type for get's INDEX: a position, so a whole number from 0 up.
+
+    A negative number would index Python lists from the end - 'get -1' would
+    print the last article - which is not a position in index.json. Rejecting
+    it here keeps that interpretation out of the pipeline.
+    """
+    try:
+        value = int(raw)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{raw!r} is not a whole number") from None
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"{raw!r} is negative - indexes count up from 0")
+    return value
+
+
 class Cli:
     """Builds the parser and turns argv into an ``Invocation``."""
 
@@ -217,7 +233,8 @@ falling back to 127.0.0.1 and 8000.
         self._list_parser.add_argument("-s", "--short", action="store_true",
                                        help="print only '<index> <title>'")
         self._list_parser.add_argument("--orphans", action="store_true",
-                                       help="list .md files that the index does not know instead")
+                                       help="list files under export/ that the index "
+                                            "does not know instead")
 
         self._remove_parser = subparsers.add_parser(
             REMOVE,
@@ -233,7 +250,7 @@ falling back to 127.0.0.1 and 8000.
         delete_whom.add_argument("-a", "--all", action="store_true",
                                  help="remove every saved article")
         delete_whom.add_argument("--orphans", action="store_true",
-                                 help="remove .md files that the index does not know")
+                                 help="remove files that the index does not know")
 
         self._get_parser = subparsers.add_parser(
             GET,
@@ -242,7 +259,7 @@ falling back to 127.0.0.1 and 8000.
             epilog=self._GET_EPILOG,
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
-        self._get_parser.add_argument("index", nargs="+", type=int, metavar="INDEX",
+        self._get_parser.add_argument("index", nargs="+", type=_index_value, metavar="INDEX",
                                       help="which articles to print, by their index")
 
         self._mcp_parser = subparsers.add_parser(

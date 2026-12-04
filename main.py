@@ -10,8 +10,9 @@ local outcome once all threads have finished.
 
 export/index.json is the record: an article whose link is in the manifest is
 never fetched again, and the manifest is rewritten once per run, after every
-feed has been processed. A .md file under export/ that the manifest does not
-list is an orphan and gets counted in a closing warning.
+feed has been processed. Any file under export/ that the manifest does not
+list - the manifest itself apart - is an orphan and gets counted in a closing
+warning.
 
 Usage:  python main.py [-v] scrape -a | scrape -o "ts ndr" | scrape -l de -c politics
         python main.py list [-t 8] [-o "ts"] | list --orphans
@@ -181,8 +182,9 @@ class Application:
         return EXIT_OK if manifest_written else EXIT_FAILURE
 
     def _warn_orphans(self) -> None:
-        """The manifest is the record: unlisted .md files are leftovers of an
-        interrupted run (or of hand-keeping), and the user has to see that.
+        """The manifest is the record: unlisted files under export/ are
+        leftovers of an interrupted run (or of hand-keeping), and the user has
+        to see that.
         The count comes from disk, not from memory - if the manifest rewrite
         failed, the in-memory list knows articles the record does not."""
         try:
@@ -193,7 +195,7 @@ class Application:
         orphans = self._index.unindexed_markdown()
         if orphans:
             self._logger.warning(
-                f"{len(orphans)} orphaned article files under export/ - "
+                f"{len(orphans)} orphaned files under export/ - "
                 f"'list --orphans' shows them")
 
     # ------------------------------------------------------ storage: list/remove/get

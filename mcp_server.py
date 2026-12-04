@@ -322,9 +322,9 @@ def get(indexes: list[int]) -> list[FullArticle]:
 
 @mcp.tool(annotations=READ_ONLY)
 def orphans() -> list[str]:
-    """List article files under export/ that the index does not know, as paths
-    relative to export/. Leftovers of interrupted runs; remove with the remove
-    tool's orphans mode.
+    """List every file under export/ that the index does not know (the
+    manifest itself apart), as paths relative to export/. Leftovers of
+    interrupted runs; remove with the remove tool's orphans mode.
     """
     index = _load_index()
     return [str(path.relative_to(index.root)) for path in index.unindexed_markdown()]
